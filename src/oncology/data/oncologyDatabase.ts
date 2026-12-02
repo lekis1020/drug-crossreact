@@ -1,4 +1,5 @@
 import rawDb from '../../../oncology_crossreact_db.json';
+import type { OncologyObservation } from '../types';
 
 export interface OncologyAgent {
   id: string;
@@ -6,6 +7,7 @@ export interface OncologyAgent {
   drug_class: string;
   formulation: string;
   mechanism: string;
+  label_context?: { note: string; url: string };
 }
 
 export interface OncologyAgentGroup {
@@ -17,9 +19,7 @@ export interface OncologyAgentGroup {
 export interface OncologyPair {
   agent_a: string;
   agent_b: string;
-  cross_reactivity: string;
-  evidence_pmids: string[];
-  clinical_note?: string | null;
+  observations: OncologyObservation[];
 }
 
 export interface OncologyDatabase {
@@ -30,18 +30,13 @@ export interface OncologyDatabase {
     status?: string;
     last_database_update_at?: string | null;
     last_literature_monitoring_at?: string | null;
+    last_evidence_review_at?: string | null;
     [key: string]: unknown;
   };
   agent_groups: OncologyAgentGroup[];
   agents: OncologyAgent[];
   literature_confirmed_pairs: OncologyPair[];
-  risk_rules: Array<{
-    rule_id: string;
-    condition: string;
-    predicted_cross_reactivity: string;
-    notes: string;
-    pmids: string[];
-  }>;
+  publications: Record<string, string>;
   literature_monitoring?: {
     strategy?: string;
     query?: string | null;

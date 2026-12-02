@@ -25,9 +25,10 @@ Interactive graph visualization of drug cross-reactivity relationships, designed
 
 ### Oncology Mode
 
-- **13 anticancer agents** across 4 classes (platinum, taxane, asparaginase, anthracycline)
-- **Class-level and reviewed pair links** for immediate hypersensitivity cross-signal exploration
-- **Brand-name search support** (e.g., Taxol, Taxotere, Abraxane, Paraplatin)
+- **14 anticancer agents and formulations** across platinum compounds, taxanes, asparaginase products, and anthracyclines
+- **10 reviewed pairs and 25 published observations** with separate filters for skin testing, drug administration, and enzyme activity
+- **Directional evidence** with study outcomes, limitations, and links to the original papers
+- **Brand-name search** includes Taxol, Taxotere, Abraxane, Erwinaze, and Rylaze
 
 ### Shared
 
@@ -61,8 +62,9 @@ Key papers: Trubiano 2017, Stevenson 2026, Hutten 2025, Romano, Zagursky
 
 ### Oncology Database (`oncology_crossreact_db.json`)
 
-- 13 agents, 4 groups, template status (v0.1-draft)
-- Includes reviewed starter links for platinum/taxane cross-reaction patterns
+- v0.2 links agent pairs with published observations and uses groups to organize the graph. Each observation records the index agent, assessment method, result, study limitations, PMID, and source location.
+- An edge may include positive or negative findings. Pairs without reviewed evidence have unknown risk in this database.
+- See the [oncology evidence review](docs/oncology-evidence-review.md) for the search scope, source locations, and evidence gaps. Run the data and graph checks with `node --test scripts/oncology-data.test.mjs`.
 
 ## Quick Start
 

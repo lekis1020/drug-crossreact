@@ -1,19 +1,14 @@
 import { useEffect, useRef } from 'react';
 import cytoscape from 'cytoscape';
 import type { Core, EventObject } from 'cytoscape';
-// @ts-ignore
-import coseBilkent from 'cytoscape-cose-bilkent';
-import { buildOncologyGraphElements } from '../data/oncologyGraphData';
-import type { OncologyFilterState } from '../types';
-import type { EdgeTooltipState } from '../../types';
-
-cytoscape.use(coseBilkent);
+import { buildOncologyGraphElements, ONCOLOGY_METHODS, ONCOLOGY_MIXED_COLOR } from '../data/oncologyGraphData';
+import type { OncologyEdgeHover, OncologyFilterState, OncologyMethod } from '../types';
 
 interface OncologyGraphProps {
   selectedAgent: string | null;
   onAgentSelect: (agentId: string) => void;
   onAgentHover: (agentId: string | null, x?: number, y?: number) => void;
-  onEdgeHover: (edge: EdgeTooltipState | null) => void;
+  onEdgeHover: (edge: OncologyEdgeHover | null) => void;
   filters: OncologyFilterState;
 }
 
@@ -25,13 +20,10 @@ export function OncologyGraph({ selectedAgent, onAgentSelect, onAgentHover, onEd
     if (!containerRef.current) return;
 
     const { nodes, edges, parentNodes, nodeParents } = buildOncologyGraphElements();
-    const nodeLabelById = new Map(nodes.map((node) => [node.id, node.label]));
 
-    const GROUP_POSITIONS: Record<string, { x: number; y: number }> = {};
-    const spacing = 520;
-    const startX = -((parentNodes.length - 1) * spacing) / 2;
+    const groupPositions: Record<string, { x: number; y: number }> = {};
     parentNodes.forEach((group, index) => {
-      GROUP_POSITIONS[group.id] = { x: startX + index * spacing, y: -40 };
+      groupPositions[group.id] = { x: (index % 2) * 440, y: Math.floor(index / 2) * 380 };
     });
 
     const nodePositions: Record<string, { x: number; y: number }> = {};
@@ -46,8 +38,8 @@ export function OncologyGraph({ selectedAgent, onAgentSelect, onAgentHover, onEd
 
     for (const node of nodes) {
       const parentId = nodeParents[node.id];
-      if (!parentId || !GROUP_POSITIONS[parentId]) continue;
-      const center = GROUP_POSITIONS[parentId];
+      if (!parentId || !groupPositions[parentId]) continue;
+      const center = groupPositions[parentId];
       const index = groupChildIndex[parentId] ?? 0;
       groupChildIndex[parentId] = index + 1;
 
@@ -55,16 +47,17 @@ export function OncologyGraph({ selectedAgent, onAgentSelect, onAgentHover, onEd
       const cols = Math.max(1, Math.ceil(Math.sqrt(total)));
       const row = Math.floor(index / cols);
       const col = index % cols;
-      const spacingInGroup = 100;
+      const spacingInGroup = 150;
       const offsetX = (col - (cols - 1) / 2) * spacingInGroup;
       const offsetY = row * spacingInGroup;
 
       nodePositions[node.id] = { x: center.x + offsetX, y: center.y + offsetY };
     }
 
+    const groupIdsByParent = new Map(nodes.map((node) => [nodeParents[node.id], node.groupId]));
     const elements: cytoscape.ElementDefinition[] = [
       ...parentNodes.map((node) => ({
-        data: { id: node.id, label: node.label, isGroup: 'true' },
+        data: { id: node.id, label: node.label, groupId: groupIdsByParent.get(node.id), isGroup: 'true' },
       })),
       ...nodes.map((node) => ({
         data: {
@@ -81,11 +74,7 @@ export function OncologyGraph({ selectedAgent, onAgentSelect, onAgentHover, onEd
           id: edge.id,
           source: edge.source,
           target: edge.target,
-          crossReactivity: edge.crossReactivity,
-          pmids: edge.pmids,
-          clinicalNote: edge.clinicalNote ?? '',
-          sourceLabel: nodeLabelById.get(edge.source) ?? edge.source,
-          targetLabel: nodeLabelById.get(edge.target) ?? edge.target,
+          methods: [...new Set(edge.observations.map(({ method }) => method))],
         },
       })),
     ];
@@ -128,6 +117,8 @@ export function OncologyGraph({ selectedAgent, onAgentSelect, onAgentHover, onEd
             'font-size': '17px',
             color: '#cbd5e1',
             'text-valign': 'bottom',
+            'text-wrap': 'wrap',
+            'text-max-width': '135px',
             'text-halign': 'center',
             'text-margin-y': 8,
             'text-outline-width': 3,
@@ -140,54 +131,22 @@ export function OncologyGraph({ selectedAgent, onAgentSelect, onAgentHover, onEd
           } as any,
         },
         {
-          selector: 'edge[crossReactivity = "high"]',
-          style: {
-            width: 3,
-            'line-color': '#ef4444',
-            'line-style': 'solid',
-            opacity: 0.75,
-            'curve-style': 'bezier',
-          },
+          selector: 'edge',
+          style: { width: 2.5, 'curve-style': 'bezier', opacity: 0.85 },
         },
+        ...Object.entries(ONCOLOGY_METHODS).map(([method, { color, lineStyle }]) => ({
+          selector: `edge[activeMethod = "${method}"]`,
+          style: { 'line-color': color, 'line-style': lineStyle },
+        })),
         {
-          selector: 'edge[crossReactivity = "moderate"]',
-          style: {
-            width: 2,
-            'line-color': '#f97316',
-            'line-style': 'dashed',
-            'line-dash-pattern': [8, 5],
-            opacity: 0.6,
-            'curve-style': 'bezier',
-          },
-        },
-        {
-          selector: 'edge[crossReactivity = "low"]',
-          style: {
-            width: 1.5,
-            'line-color': '#6b7280',
-            'line-style': 'dashed',
-            'line-dash-pattern': [4, 6],
-            opacity: 0.5,
-            'curve-style': 'bezier',
-          },
-        },
-        {
-          selector: 'edge[crossReactivity = "disputed"]',
-          style: {
-            width: 2.5,
-            'line-color': '#eab308',
-            'line-style': 'dashed',
-            'line-dash-pattern': [3, 3],
-            opacity: 0.8,
-            'curve-style': 'bezier',
-          },
+          selector: 'edge[activeMethod = "mixed"]',
+          style: { 'line-color': ONCOLOGY_MIXED_COLOR, 'line-style': 'dashed', 'line-dash-pattern': [10, 4, 3, 4] },
         },
         {
           selector: 'node.selected',
           style: {
             width: 68,
             height: 68,
-            'font-size': '22px',
             'border-width': 3,
             'border-color': '#ffffff',
             'border-opacity': 1,
@@ -213,7 +172,7 @@ export function OncologyGraph({ selectedAgent, onAgentSelect, onAgentHover, onEd
     });
 
     let baseGroupFontSize = 20;
-    let zoomFramePending = false;
+    let zoomFrame: number | null = null;
 
     const applyResponsiveGroupLabelStyle = () => {
       const zoom = Math.max(0.25, cy.zoom());
@@ -231,10 +190,9 @@ export function OncologyGraph({ selectedAgent, onAgentSelect, onAgentHover, onEd
     };
 
     const scheduleGroupLabelUpdate = () => {
-      if (zoomFramePending) return;
-      zoomFramePending = true;
-      requestAnimationFrame(() => {
-        zoomFramePending = false;
+      if (zoomFrame !== null) return;
+      zoomFrame = requestAnimationFrame(() => {
+        zoomFrame = null;
         applyResponsiveGroupLabelStyle();
       });
     };
@@ -284,33 +242,9 @@ export function OncologyGraph({ selectedAgent, onAgentSelect, onAgentHover, onEd
       return { x: rect.left + pos.x, y: rect.top + pos.y };
     };
 
-    const buildEdgeTooltip = (event: EventObject): EdgeTooltipState | null => {
+    const buildEdgeTooltip = (event: EventObject): OncologyEdgeHover | null => {
       const point = getEdgeCursorPoint(event);
-      if (!point) return null;
-
-      const edgeData = event.target.data() as {
-        id: string;
-        source: string;
-        target: string;
-        sourceLabel?: string;
-        targetLabel?: string;
-        crossReactivity: EdgeTooltipState['crossReactivity'];
-        pmids?: string[];
-        clinicalNote?: string;
-      };
-
-      return {
-        edgeId: edgeData.id,
-        sourceId: edgeData.source,
-        sourceLabel: edgeData.sourceLabel ?? edgeData.source,
-        targetId: edgeData.target,
-        targetLabel: edgeData.targetLabel ?? edgeData.target,
-        crossReactivity: edgeData.crossReactivity,
-        pmids: edgeData.pmids ?? [],
-        clinicalNote: edgeData.clinicalNote || undefined,
-        x: point.x,
-        y: point.y,
-      };
+      return point ? { edgeId: event.target.id() as string, ...point } : null;
     };
 
     cy.on('mouseover', 'edge', (event: EventObject) => {
@@ -334,15 +268,9 @@ export function OncologyGraph({ selectedAgent, onAgentSelect, onAgentHover, onEd
 
     cyRef.current = cy;
 
-    cy.ready(() => {
-      const visibleNodes = cy.nodes('[!isGroup]:visible');
-      if (visibleNodes.length > 0) {
-        cy.fit(visibleNodes, 90);
-      }
-    });
-
     return () => {
       cy.off('zoom', scheduleGroupLabelUpdate);
+      if (zoomFrame !== null) cancelAnimationFrame(zoomFrame);
       resizeObserver.disconnect();
       cy.destroy();
       cyRef.current = null;
@@ -353,51 +281,49 @@ export function OncologyGraph({ selectedAgent, onAgentSelect, onAgentHover, onEd
     const cy = cyRef.current;
     if (!cy) return;
 
-    cy.elements().removeClass('selected dimmed highlighted');
+    cy.stop(true);
+    cy.batch(() => {
+      cy.elements().removeClass('selected dimmed highlighted');
+      cy.nodes().forEach((node) => {
+        const groupId = node.data('groupId') as string;
+        node.style('display', filters.groups[groupId] === false ? 'none' : 'element');
+      });
+      cy.edges().forEach((edge) => {
+        const methods = edge.data('methods') as OncologyMethod[];
+        const visible = methods.filter((method) => filters.methods[method]);
+        edge.data('activeMethod', visible.length > 1 ? 'mixed' : visible[0] ?? '');
+        const sourceGroup = edge.source().data('groupId') as string;
+        const targetGroup = edge.target().data('groupId') as string;
+        const nodesVisible = filters.groups[sourceGroup] !== false && filters.groups[targetGroup] !== false;
+        edge.style('display', visible.length > 0 && nodesVisible ? 'element' : 'none');
+      });
+    });
 
-    if (!selectedAgent) return;
+    const selected = selectedAgent ? cy.getElementById(selectedAgent) : cy.collection();
+    if (selected.empty() || !selected.visible()) {
+      const visibleNodes = cy.nodes('[!isGroup]:visible');
+      if (visibleNodes.nonempty()) cy.fit(visibleNodes, 88);
+      return;
+    }
 
-    const selected = cy.getElementById(selectedAgent);
-    if (!selected.length) return;
-
-    const connectedEdges = selected.connectedEdges();
+    const connectedEdges = selected.connectedEdges(':visible');
     const connectedNodes = connectedEdges.connectedNodes().not(selected);
-
-    cy.nodes('[!isGroup]').addClass('dimmed');
-    cy.edges().addClass('dimmed');
-
-    selected.removeClass('dimmed').addClass('selected');
-    connectedNodes.removeClass('dimmed').addClass('highlighted');
-    connectedEdges.removeClass('dimmed');
+    cy.batch(() => {
+      cy.nodes('[!isGroup]').addClass('dimmed');
+      cy.edges().addClass('dimmed');
+      selected.removeClass('dimmed').addClass('selected');
+      connectedNodes.removeClass('dimmed').addClass('highlighted');
+      connectedEdges.removeClass('dimmed');
+    });
 
     cy.animate({
-      center: { eles: selected },
+      ...(connectedNodes.nonempty()
+        ? { fit: { eles: selected.union(connectedNodes), padding: 88 } }
+        : { center: { eles: selected } }),
       duration: 400,
       easing: 'ease-in-out-cubic',
     } as Parameters<Core['animate']>[0]);
-  }, [selectedAgent]);
-
-  useEffect(() => {
-    const cy = cyRef.current;
-    if (!cy) return;
-
-    cy.nodes('[!isGroup]').forEach((node) => {
-      const groupId = node.data('groupId') as string;
-      const isVisible = filters.groups[groupId] !== false;
-      node.style('display', isVisible ? 'element' : 'none');
-    });
-
-    cy.edges().forEach((edge) => {
-      const risk = edge.data('crossReactivity') as keyof OncologyFilterState['risks'];
-      const riskVisible = filters.risks[risk];
-      const nodesVisible = edge.source().visible() && edge.target().visible();
-      edge.style('display', riskVisible && nodesVisible ? 'element' : 'none');
-    });
-    const visibleNodes = cy.nodes('[!isGroup]:visible');
-    if (!selectedAgent && visibleNodes.length > 0) {
-      cy.fit(visibleNodes, 90);
-    }
-  }, [filters, selectedAgent]);
+  }, [filters, selectedAgent, onAgentHover, onAgentSelect, onEdgeHover]);
 
   return (
     <div

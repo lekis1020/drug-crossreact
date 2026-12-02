@@ -1,23 +1,28 @@
 import { oncologyDatabase } from './oncologyDatabase';
-import type { OncologyEdgeData, OncologyGraphState, OncologyInfo, OncologyNodeData } from '../types';
+import type {
+  OncologyEdgeData, OncologyEvidence, OncologyFilterState, OncologyGraphState, OncologyMethod, OncologyNodeData,
+} from '../types';
 
 const GROUP_COLORS: string[] = ['#38bdf8', '#a78bfa', '#f59e0b', '#22c55e', '#f97316', '#e879f9'];
 
-const RISK_PRIORITY: Record<OncologyEdgeData['crossReactivity'], number> = {
-  high: 4,
-  disputed: 3,
-  moderate: 2,
-  low: 1,
-};
+export const ONCOLOGY_METHODS = {
+  'skin-test': { label: 'Skin testing', color: '#38bdf8', lineStyle: 'dashed' },
+  administration: { label: 'Drug administration', color: '#fb923c', lineStyle: 'solid' },
+  'enzyme-activity': { label: 'Enzyme activity', color: '#4ade80', lineStyle: 'dotted' },
+} as const satisfies Record<OncologyMethod, { label: string; color: string; lineStyle: string }>;
 
-function edgeKey(a: string, b: string): string {
-  return a < b ? `${a}|${b}` : `${b}|${a}`;
-}
+export const ONCOLOGY_MIXED_COLOR = '#c084fc';
 
-function toRisk(value: string): OncologyEdgeData['crossReactivity'] | null {
-  const key = value.toLowerCase().trim();
-  if (key === 'high' || key === 'disputed' || key === 'moderate' || key === 'low') return key;
-  return null;
+const agentLabels = new Map(oncologyDatabase.agents.map(({ id, label }) => [id, label]));
+const groupsByAgent = new Map(
+  oncologyDatabase.agent_groups.flatMap((group) => group.agents.map((id) => [id, group] as const)),
+);
+
+export function createOncologyFilters(): OncologyFilterState {
+  return {
+    groups: Object.fromEntries(oncologyDatabase.agent_groups.map(({ group_id }) => [group_id, true])),
+    methods: { 'skin-test': true, administration: true, 'enzyme-activity': true },
+  };
 }
 
 let cache: OncologyGraphState | null = null;
@@ -43,7 +48,7 @@ export function buildOncologyGraphElements(): OncologyGraphState {
   }
 
   const nodes: OncologyNodeData[] = oncologyDatabase.agents.map((agent) => {
-    const group = oncologyDatabase.agent_groups.find((g) => g.agents.includes(agent.id));
+    const group = groupsByAgent.get(agent.id);
     return {
       id: agent.id,
       label: agent.label,
@@ -52,118 +57,37 @@ export function buildOncologyGraphElements(): OncologyGraphState {
       drugClass: agent.drug_class,
       formulation: agent.formulation,
       mechanism: agent.mechanism,
+      labelContext: agent.label_context,
       color: groupColorMap.get(group?.group_id ?? '') ?? '#94a3b8',
     };
   });
 
-  const edgeMap = new Map<string, OncologyEdgeData>();
+  const edges = oncologyDatabase.literature_confirmed_pairs.map(({ agent_a, agent_b, observations }) => ({
+    id: `edge-lit-${agent_a}-${agent_b}`,
+    source: agent_a,
+    target: agent_b,
+    observations,
+  }));
 
-  const upsertEdge = (edge: OncologyEdgeData) => {
-    const key = edgeKey(edge.source, edge.target);
-    const existing = edgeMap.get(key);
-    if (!existing) {
-      edgeMap.set(key, { ...edge, pmids: [...new Set(edge.pmids)] });
-      return;
-    }
-
-    const preferred =
-      RISK_PRIORITY[edge.crossReactivity] > RISK_PRIORITY[existing.crossReactivity] ? edge : existing;
-
-    edgeMap.set(key, {
-      ...preferred,
-      pmids: [...new Set([...(existing.pmids ?? []), ...(edge.pmids ?? [])])],
-      clinicalNote: [existing.clinicalNote, edge.clinicalNote].filter(Boolean).join(' | ') || undefined,
-    });
-  };
-
-  // Seed predicted within-group edges for template usability.
-  const templateRule = oncologyDatabase.risk_rules[0];
-  const predictedRisk = toRisk(templateRule?.predicted_cross_reactivity ?? '') ?? 'disputed';
-  for (const group of oncologyDatabase.agent_groups) {
-    for (let i = 0; i < group.agents.length; i += 1) {
-      for (let j = i + 1; j < group.agents.length; j += 1) {
-        const source = group.agents[i];
-        const target = group.agents[j];
-        upsertEdge({
-          id: `edge-rule-${source}-${target}`,
-          source,
-          target,
-          crossReactivity: predictedRisk,
-          pmids: templateRule?.pmids ?? [],
-          clinicalNote: templateRule?.notes
-            ? `${templateRule.notes} (${group.name})`
-            : `Template predicted link (${group.name}). Replace with reviewed literature evidence.`,
-        });
-      }
-    }
-  }
-
-  // Add reviewed literature pairs (agent-level).
-  const availableIds = new Set(nodes.map((n) => n.id));
-  for (const pair of oncologyDatabase.literature_confirmed_pairs) {
-    const risk = toRisk(pair.cross_reactivity);
-    if (!risk) continue;
-    if (!availableIds.has(pair.agent_a) || !availableIds.has(pair.agent_b)) continue;
-
-    upsertEdge({
-      id: `edge-lit-${pair.agent_a}-${pair.agent_b}`,
-      source: pair.agent_a,
-      target: pair.agent_b,
-      crossReactivity: risk,
-      pmids: pair.evidence_pmids ?? [],
-      clinicalNote: pair.clinical_note ?? undefined,
-    });
-  }
-
-  cache = {
-    nodes,
-    edges: [...edgeMap.values()],
-    parentNodes,
-    nodeParents,
-  };
-
+  cache = { nodes, edges, parentNodes, nodeParents };
   return cache;
 }
 
-export function getCrossReactiveAgents(selectedId: string): OncologyInfo[] {
-  const { nodes, edges } = buildOncologyGraphElements();
-  const nodeMap = new Map(nodes.map((node) => [node.id, node]));
-  const result: OncologyInfo[] = [];
-
-  for (const edge of edges) {
-    const otherId = edge.source === selectedId ? edge.target : edge.target === selectedId ? edge.source : null;
-    if (!otherId) continue;
-
-    const agent = nodeMap.get(otherId);
-    if (!agent) continue;
-
-    result.push({
-      agentId: agent.id,
-      agentName: agent.label,
-      crossReactivity: edge.crossReactivity,
-      pmids: edge.pmids,
-      groupName: agent.groupName,
-      clinicalNote: edge.clinicalNote,
-    });
-  }
-
-  const riskOrder: Record<OncologyEdgeData['crossReactivity'], number> = {
-    high: 0,
-    disputed: 1,
-    moderate: 2,
-    low: 3,
-  };
-
-  return result.sort((a, b) => {
-    const ra = riskOrder[a.crossReactivity] ?? 4;
-    const rb = riskOrder[b.crossReactivity] ?? 4;
-    if (ra !== rb) return ra - rb;
-    return a.agentName.localeCompare(b.agentName);
+export function getOncologyEvidence(edge: OncologyEdgeData, methods: OncologyFilterState['methods']): OncologyEvidence[] {
+  return edge.observations.filter(({ method }) => methods[method]).map((observation) => {
+    const otherId = observation.index_agent === edge.source ? edge.target : edge.source;
+    return {
+      ...observation,
+      indexLabel: agentLabels.get(observation.index_agent) ?? observation.index_agent,
+      agentName: agentLabels.get(otherId) ?? otherId,
+    };
   });
 }
 
-export function getNoKnownSignalAlternatives(selectedId: string): OncologyNodeData[] {
+export function getOncologyAgentsWithoutPairEvidence(selectedId: string): OncologyNodeData[] {
   const { nodes, edges } = buildOncologyGraphElements();
+  const selectedGroup = groupsByAgent.get(selectedId);
+  if (!selectedGroup) return [];
   const connected = new Set<string>();
 
   for (const edge of edges) {
@@ -172,15 +96,6 @@ export function getNoKnownSignalAlternatives(selectedId: string): OncologyNodeDa
   }
 
   return nodes
-    .filter((node) => node.id !== selectedId && !connected.has(node.id))
-    .sort((a, b) => a.groupName.localeCompare(b.groupName) || a.label.localeCompare(b.label));
-}
-
-export function getOncologyGroupLabel(groupId: string): string {
-  return groupMapFallback(groupId);
-}
-
-function groupMapFallback(groupId: string): string {
-  const match = oncologyDatabase.agent_groups.find((group) => group.group_id === groupId);
-  return match?.name ?? 'Unclassified';
+    .filter((node) => node.groupId === selectedGroup.group_id && node.id !== selectedId && !connected.has(node.id))
+    .sort((a, b) => a.label.localeCompare(b.label));
 }

@@ -1,4 +1,16 @@
-import type { CrossReactivity } from '../types';
+export type OncologyMethod = 'skin-test' | 'administration' | 'enzyme-activity';
+
+export interface OncologyObservation {
+  id: string;
+  pmid: string;
+  locator: string;
+  phenotype: string;
+  method: OncologyMethod;
+  study_design: string;
+  index_agent: string;
+  finding: string;
+  limitation: string;
+}
 
 export interface OncologyNodeData {
   id: string;
@@ -8,6 +20,7 @@ export interface OncologyNodeData {
   drugClass: string;
   formulation: string;
   mechanism: string;
+  labelContext?: { note: string; url: string };
   color: string;
 }
 
@@ -15,9 +28,13 @@ export interface OncologyEdgeData {
   id: string;
   source: string;
   target: string;
-  crossReactivity: CrossReactivity;
-  pmids: string[];
-  clinicalNote?: string;
+  observations: OncologyObservation[];
+}
+
+export interface OncologyEdgeHover {
+  edgeId: string;
+  x: number;
+  y: number;
 }
 
 export interface OncologyGraphState {
@@ -27,21 +44,12 @@ export interface OncologyGraphState {
   nodeParents: Record<string, string>;
 }
 
-export interface OncologyInfo {
-  agentId: string;
+export interface OncologyEvidence extends OncologyObservation {
+  indexLabel: string;
   agentName: string;
-  crossReactivity: CrossReactivity;
-  pmids: string[];
-  groupName: string;
-  clinicalNote?: string;
 }
 
 export interface OncologyFilterState {
   groups: Record<string, boolean>;
-  risks: {
-    high: boolean;
-    disputed: boolean;
-    moderate: boolean;
-    low: boolean;
-  };
+  methods: Record<OncologyMethod, boolean>;
 }

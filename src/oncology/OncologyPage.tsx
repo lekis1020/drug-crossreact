@@ -1,14 +1,15 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { oncologyDatabase } from './data/oncologyDatabase';
-import { buildOncologyGraphElements } from './data/oncologyGraphData';
+import {
+  buildOncologyGraphElements, createOncologyFilters, getOncologyEvidence, ONCOLOGY_METHODS, ONCOLOGY_MIXED_COLOR,
+} from './data/oncologyGraphData';
 import { OncologyGraph } from './components/OncologyGraph';
 import { OncologySearchBar } from './components/OncologySearchBar';
 import { OncologyFilterPanel } from './components/OncologyFilterPanel';
 import { OncologySidePanel } from './components/OncologySidePanel';
 import { OncologyTooltip } from './components/OncologyTooltip';
-import { EdgeTooltip } from '../components/EdgeTooltip';
-import type { OncologyFilterState } from './types';
-import type { EdgeTooltipState } from '../types';
+import { OncologyEvidenceList } from './components/OncologyEvidenceList';
+import type { OncologyEdgeHover, OncologyFilterState } from './types';
 import { SharedLayout } from '../components/layout/SharedLayout';
 import { COLORS, EFFECTS } from '../styles/design-tokens';
 
@@ -16,32 +17,25 @@ interface OncologyPageProps {
   onNavigateMode: (mode: 'antibiotic' | 'contrast' | 'oncology') => void;
 }
 
-function createInitialFilters(): OncologyFilterState {
-  return {
-    groups: Object.fromEntries(oncologyDatabase.agent_groups.map((group) => [group.group_id, true])),
-    risks: {
-      high: true,
-      disputed: true,
-      moderate: true,
-      low: true,
-    },
-  };
-}
-
 export function OncologyPage({ onNavigateMode }: OncologyPageProps) {
   const [selectedAgent, setSelectedAgent] = useState<string | null>(null);
   const [tooltip, setTooltip] = useState<{ agentId: string; x: number; y: number } | null>(null);
-  const [edgeTooltip, setEdgeTooltip] = useState<EdgeTooltipState | null>(null);
-  const [filters, setFilters] = useState<OncologyFilterState>(() => createInitialFilters());
-  const [sidePanelOpen, setSidePanelOpen] = useState(true);
+  const [edgeTooltip, setEdgeTooltip] = useState<OncologyEdgeHover | null>(null);
+  const [filters, setFilters] = useState<OncologyFilterState>(createOncologyFilters);
+  const [sidePanelOpen, setSidePanelOpen] = useState(() => window.matchMedia('(min-width: 768px)').matches);
 
-  const { nodes } = buildOncologyGraphElements();
+  const { nodes, edges } = buildOncologyGraphElements();
   const nodeMap = useMemo(() => new Map(nodes.map((node) => [node.id, node])), [nodes]);
 
   const handleAgentSelect = useCallback((agentId: string) => {
     setSelectedAgent((prev) => (prev === agentId ? null : agentId));
     setSidePanelOpen(true);
   }, []);
+
+  const handleSearch = (agentId: string) => {
+    setSelectedAgent(agentId);
+    setSidePanelOpen(true);
+  };
 
   const handleAgentHover = useCallback((agentId: string | null, x?: number, y?: number) => {
     if (!agentId) {
@@ -52,46 +46,52 @@ export function OncologyPage({ onNavigateMode }: OncologyPageProps) {
     setEdgeTooltip(null);
   }, []);
 
-  const handleEdgeHover = useCallback((nextEdge: EdgeTooltipState | null) => {
+  const handleEdgeHover = useCallback((nextEdge: OncologyEdgeHover | null) => {
     setEdgeTooltip(nextEdge);
     if (nextEdge) setTooltip(null);
   }, []);
 
+  const handleFiltersChange = (next: OncologyFilterState) => {
+    setTooltip(null);
+    setEdgeTooltip(null);
+    setFilters(next);
+  };
+
   const tooltipAgent = tooltip ? nodeMap.get(tooltip.agentId) : null;
-  const lastDatabaseUpdateRaw =
-    oncologyDatabase.metadata?.last_database_update_at ??
-    oncologyDatabase.metadata?.last_literature_monitoring_at ??
-    oncologyDatabase.metadata?.created ??
-    null;
-  const lastMonitoringRaw = oncologyDatabase.metadata?.last_literature_monitoring_at ?? null;
+  const hoveredEdge = edges.find((edge) => edge.id === edgeTooltip?.edgeId);
+  const hoveredEvidence = hoveredEdge ? getOncologyEvidence(hoveredEdge, filters.methods) : [];
+  const first = hoveredEvidence[0];
+  const second = first ? hoveredEvidence.find((item) => item.method !== first.method) ?? hoveredEvidence[1] : undefined;
+  const previewEvidence = first && second ? [first, second] : hoveredEvidence.slice(0, 1);
 
   return (
     <SharedLayout
       mode="oncology"
       title="Anticancer Drug Cross-Reactivity"
-      subtitle="Hypersensitivity Cross-Signal Explorer"
+      subtitle="Published hypersensitivity and substitution outcomes"
       icon="🧬"
-      searchBar={<OncologySearchBar onSearch={handleAgentSelect} selectedAgent={selectedAgent} />}
-      filterPanel={<OncologyFilterPanel filters={filters} onFiltersChange={setFilters} />}
+      searchBar={<OncologySearchBar onSearch={handleSearch} selectedAgent={selectedAgent} />}
+      filterPanel={<OncologyFilterPanel filters={filters} onFiltersChange={handleFiltersChange} />}
       onNavigateMode={onNavigateMode}
-      lastDatabaseUpdate={lastDatabaseUpdateRaw}
-      lastMonitoring={lastMonitoringRaw}
-      sidePanel={<OncologySidePanel selectedAgentId={selectedAgent} />}
+      lastDatabaseUpdate={oncologyDatabase.metadata.last_database_update_at ?? null}
+      lastEvidenceReview={oncologyDatabase.metadata.last_evidence_review_at ?? null}
+      lastMonitoring={oncologyDatabase.literature_monitoring?.checked_at ?? null}
+      sidePanel={<OncologySidePanel selectedAgentId={selectedAgent} filters={filters} />}
       sidePanelOpen={sidePanelOpen}
-      onToggleSidePanel={() => setSidePanelOpen(!sidePanelOpen)}
+      onToggleSidePanel={() => setSidePanelOpen((open) => !open)}
     >
       <div className="w-full h-full relative">
-        <OncologyGraph 
-          selectedAgent={selectedAgent} 
-          onAgentSelect={handleAgentSelect} 
-          onAgentHover={handleAgentHover} 
+        <OncologyGraph
+          selectedAgent={selectedAgent}
+          onAgentSelect={handleAgentSelect}
+          onAgentHover={handleAgentHover}
           onEdgeHover={handleEdgeHover}
-          filters={filters} 
+          filters={filters}
         />
 
         {/* Floating Selection Badge */}
         {selectedAgent && (
-          <div className="absolute top-4 left-4 z-20 flex items-center gap-3">
+          <div className={`absolute top-4 left-4 z-20 flex items-center gap-3 ${sidePanelOpen ? 'max-md:hidden' : ''}`}>
             <button
               onClick={() => setSelectedAgent(null)}
               className="text-xs text-white/70 hover:text-white transition-all flex items-center gap-2 px-3 py-2 rounded-xl border border-white/10 shadow-lg"
@@ -99,7 +99,7 @@ export function OncologyPage({ onNavigateMode }: OncologyPageProps) {
             >
               <span className="text-[10px]">✕</span> Deselect
             </button>
-            <div 
+            <div
               className="px-4 py-2 rounded-xl border border-fuchsia-500/30 shadow-lg text-sm font-bold text-white flex items-center gap-2"
               style={{ background: 'rgba(217, 70, 239, 0.2)', backdropFilter: EFFECTS.glass.backdrop }}
             >
@@ -110,41 +110,49 @@ export function OncologyPage({ onNavigateMode }: OncologyPageProps) {
         )}
 
         <div
-          className="absolute bottom-5 left-5 rounded-2xl p-5 z-20 border border-white/10 shadow-2xl"
+          className="pointer-events-none absolute bottom-3 left-3 rounded-2xl p-3 z-20 border border-white/10 shadow-2xl md:bottom-5 md:left-5 md:p-5"
           style={{
             background: COLORS.bg.header,
             backdropFilter: EFFECTS.glass.backdrop,
           }}
         >
-          <p className="text-[10px] text-slate-500 font-black uppercase tracking-[0.2em] mb-4">Edge Legend</p>
-          <div className="space-y-3">
-            <div className="flex items-center gap-3 group">
-              <div className="w-6 h-[3px] rounded-full bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.5)]" />
-              <span className="text-xs text-slate-300 group-hover:text-white transition-colors">High Risk Signal</span>
-            </div>
-            <div className="flex items-center gap-3 group">
-              <div className="w-6" style={{ borderTop: '2.5px dashed #f59e0b', height: 0 }} />
-              <span className="text-xs text-slate-300 group-hover:text-white transition-colors">Disputed Evidence ⚠️</span>
-            </div>
-            <div className="flex items-center gap-3 group">
-              <div className="w-6" style={{ borderTop: '2px dashed #f97316', height: 0 }} />
-              <span className="text-xs text-slate-300 group-hover:text-white transition-colors">Moderate / Potential</span>
-            </div>
-            <div className="flex items-center gap-3 group">
-              <div className="w-6" style={{ borderTop: '1.5px dashed #64748b', height: 0 }} />
-              <span className="text-xs text-slate-300 group-hover:text-white transition-colors">Low / Sparse signal</span>
-            </div>
-          </div>
-          <div className="mt-4 pt-4 border-t border-white/5">
-            <p className="text-[10px] text-slate-500 font-medium italic">
-              Evidence-linked signals for anticancer-drug cross-reactivity and substitution planning.
-            </p>
-          </div>
+          <p className="mb-3 text-xs font-semibold text-white">Evidence method</p>
+          <ul className="space-y-2 text-xs text-slate-300">
+            {Object.entries(ONCOLOGY_METHODS).map(([key, method]) => (
+              <li key={key} className="flex items-center gap-2">
+                <span className="w-6 border-t-2" style={{ borderColor: method.color, borderTopStyle: method.lineStyle }} />
+                {method.label}
+              </li>
+            ))}
+            <li className="flex items-center gap-2">
+              <span className="w-6 border-t-2 border-dashed" style={{ borderColor: ONCOLOGY_MIXED_COLOR }} />
+              Multiple methods
+            </li>
+          </ul>
+          <p className="mt-3 max-w-48 text-xs text-slate-400">Lines show published observations, including negative results.</p>
         </div>
       </div>
 
       {tooltip && tooltipAgent && <OncologyTooltip agent={tooltipAgent} x={tooltip.x} y={tooltip.y} />}
-      {edgeTooltip && <EdgeTooltip edge={edgeTooltip} />}
+      {edgeTooltip && previewEvidence.length > 0 && (
+        <div
+          role="tooltip"
+          className="pointer-events-none fixed z-50 overflow-hidden rounded-xl border border-slate-700 bg-slate-950/95 p-3.5 shadow-xl"
+          style={{
+            width: 'min(330px, calc(100vw - 24px))',
+            maxHeight: 'calc(100vh - 24px)',
+            left: Math.max(12, Math.min(edgeTooltip.x + 16, window.innerWidth - 342)),
+            ...(edgeTooltip.y > window.innerHeight / 2
+              ? { bottom: window.innerHeight - edgeTooltip.y + 12 }
+              : { top: edgeTooltip.y + 16 }),
+          }}
+        >
+          <OncologyEvidenceList evidence={previewEvidence} compact />
+          {hoveredEvidence.length > previewEvidence.length && (
+            <p className="mt-2 text-xs text-slate-400">+{hoveredEvidence.length - previewEvidence.length} more in agent details</p>
+          )}
+        </div>
+      )}
     </SharedLayout>
   );
 }
