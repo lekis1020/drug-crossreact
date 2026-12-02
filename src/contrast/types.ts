@@ -1,4 +1,6 @@
-import type { CrossReactivity } from '../types';
+import type { ContrastObservation } from './data/contrastDatabase';
+
+export type ContrastPhenotype = ContrastObservation['phenotype'];
 
 export interface ContrastNodeData {
   id: string;
@@ -15,9 +17,7 @@ export interface ContrastEdgeData {
   id: string;
   source: string;
   target: string;
-  crossReactivity: CrossReactivity;
-  pmids: string[];
-  clinicalNote?: string;
+  observations: ContrastObservation[];
 }
 
 export interface ContrastGraphState {
@@ -27,21 +27,12 @@ export interface ContrastGraphState {
   nodeParents: Record<string, string>;
 }
 
-export interface ContrastInfo {
-  agentId: string;
+export interface ContrastEvidence extends ContrastObservation {
+  indexLabel: string;
   agentName: string;
-  crossReactivity: CrossReactivity;
-  pmids: string[];
-  groupName: string;
-  clinicalNote?: string;
 }
 
 export interface ContrastFilterState {
   groups: Record<string, boolean>;
-  risks: {
-    high: boolean;
-    disputed: boolean;
-    moderate: boolean;
-    low: boolean;
-  };
+  phenotypes: Record<ContrastPhenotype, boolean>;
 }

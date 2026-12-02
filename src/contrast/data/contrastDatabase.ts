@@ -14,12 +14,21 @@ export interface ContrastAgentGroup {
   agents: string[];
 }
 
-export interface ContrastPair {
+export interface ContrastObservation {
+  pmid: string;
+  locator: string;
+  phenotype: 'immediate' | 'non-immediate';
+  method: 'skin-test' | 'provocation' | 're-exposure';
+  study_design: string;
+  index_agent: string;
+  finding: string;
+  limitation: string;
+}
+
+interface ContrastPair {
   agent_a: string;
   agent_b: string;
-  cross_reactivity: string;
-  evidence_pmids: string[];
-  clinical_note?: string | null;
+  observations: ContrastObservation[];
 }
 
 export interface ContrastDatabase {
@@ -29,19 +38,13 @@ export interface ContrastDatabase {
     scope?: string;
     status?: string;
     last_database_update_at?: string | null;
+    last_evidence_review_at?: string | null;
     last_literature_monitoring_at?: string | null;
     [key: string]: unknown;
   };
   agent_groups: ContrastAgentGroup[];
   agents: ContrastAgent[];
   literature_confirmed_pairs: ContrastPair[];
-  risk_rules: Array<{
-    rule_id: string;
-    condition: string;
-    predicted_cross_reactivity: string;
-    notes: string;
-    pmids: string[];
-  }>;
   literature_monitoring?: {
     strategy?: string;
     query?: string | null;

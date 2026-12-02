@@ -11,6 +11,7 @@ interface SharedLayoutProps {
   filterPanel: ReactNode;
   onNavigateMode: (mode: 'antibiotic' | 'contrast' | 'oncology') => void;
   lastDatabaseUpdate: string | null;
+  lastEvidenceReview?: string | null;
   lastMonitoring: string | null;
   sidePanel: ReactNode;
   sidePanelOpen: boolean;
@@ -27,6 +28,7 @@ export function SharedLayout({
   filterPanel,
   onNavigateMode,
   lastDatabaseUpdate,
+  lastEvidenceReview,
   lastMonitoring,
   sidePanel,
   sidePanelOpen,
@@ -98,8 +100,13 @@ export function SharedLayout({
             <span className="text-slate-400" title="검토 후 반영된 데이터베이스 최종 갱신 시점">
               DB: {formatDate(lastDatabaseUpdate)}
             </span>
+            {lastEvidenceReview !== undefined && (
+              <span className="text-slate-400" title="약제 쌍 문헌 근거 최종 검토일">
+                Review: {formatDate(lastEvidenceReview)}
+              </span>
+            )}
             <span className="text-slate-500" title="자동 문헌 모니터링 마지막 실행 시점">
-              Sync: {formatDate(lastMonitoring)}
+              {lastEvidenceReview === undefined ? 'Sync' : 'Search'}: {formatDate(lastMonitoring)}
             </span>
           </div>
 

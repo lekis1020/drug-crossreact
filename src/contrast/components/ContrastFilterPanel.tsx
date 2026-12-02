@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ContrastFilterState } from '../types';
 import { contrastDatabase } from '../data/contrastDatabase';
+import { CONTRAST_PHENOTYPES } from '../data/contrastGraphData';
+import type { ContrastPhenotype } from '../types';
 import { COLORS, EFFECTS } from '../../styles/design-tokens';
 
 interface ContrastFilterPanelProps {
@@ -37,7 +39,7 @@ function SectionHeader({
 export function ContrastFilterPanel({ filters, onFiltersChange }: ContrastFilterPanelProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [groupSectionOpen, setGroupSectionOpen] = useState(true);
-  const [riskSectionOpen, setRiskSectionOpen] = useState(true);
+  const [phenotypeSectionOpen, setPhenotypeSectionOpen] = useState(true);
   const rootRef = useRef<HTMLDivElement>(null);
 
   const groupEntries = useMemo(
@@ -46,10 +48,10 @@ export function ContrastFilterPanel({ filters, onFiltersChange }: ContrastFilter
   );
 
   const groupActiveCount = groupEntries.filter((group) => filters.groups[group.id]).length;
-  const riskActiveCount = Object.values(filters.risks).filter(Boolean).length;
+  const phenotypeActiveCount = Object.values(filters.phenotypes).filter(Boolean).length;
 
-  const activeCount = groupActiveCount + riskActiveCount;
-  const totalCount = groupEntries.length + Object.values(filters.risks).length;
+  const activeCount = groupActiveCount + phenotypeActiveCount;
+  const totalCount = groupEntries.length + Object.values(filters.phenotypes).length;
   const isFiltered = activeCount < totalCount;
 
   const toggleGroup = (groupId: string) => {
@@ -59,10 +61,10 @@ export function ContrastFilterPanel({ filters, onFiltersChange }: ContrastFilter
     });
   };
 
-  const toggleRisk = (risk: keyof ContrastFilterState['risks']) => {
+  const togglePhenotype = (phenotype: ContrastPhenotype) => {
     onFiltersChange({
       ...filters,
-      risks: { ...filters.risks, [risk]: !filters.risks[risk] },
+      phenotypes: { ...filters.phenotypes, [phenotype]: !filters.phenotypes[phenotype] },
     });
   };
 
@@ -73,17 +75,17 @@ export function ContrastFilterPanel({ filters, onFiltersChange }: ContrastFilter
     });
   };
 
-  const setAllRisks = (nextValue: boolean) => {
+  const setAllPhenotypes = (nextValue: boolean) => {
     onFiltersChange({
       ...filters,
-      risks: { high: nextValue, disputed: nextValue, moderate: nextValue, low: nextValue },
+      phenotypes: { immediate: nextValue, 'non-immediate': nextValue },
     });
   };
 
   const resetAll = () => {
     onFiltersChange({
       groups: Object.fromEntries(groupEntries.map((entry) => [entry.id, true])),
-      risks: { high: true, disputed: true, moderate: true, low: true },
+      phenotypes: { immediate: true, 'non-immediate': true },
     });
   };
 
@@ -174,34 +176,34 @@ export function ContrastFilterPanel({ filters, onFiltersChange }: ContrastFilter
               )}
             </div>
 
-            {/* Risk Levels Section */}
+            {/* Reaction Timing Section */}
             <div className="rounded-xl border border-white/5 bg-white/[0.02] p-2">
               <SectionHeader
-                title="Risk Levels"
-                subtitle={`${riskActiveCount} types active`}
-                open={riskSectionOpen}
-                onToggle={() => setRiskSectionOpen((prev) => !prev)}
+                title="Reaction Timing"
+                subtitle={`${phenotypeActiveCount} types active`}
+                open={phenotypeSectionOpen}
+                onToggle={() => setPhenotypeSectionOpen((prev) => !prev)}
               />
-              {riskSectionOpen && (
+              {phenotypeSectionOpen && (
                 <div className="mt-2 space-y-1 px-1 pb-2">
                   <div className="flex gap-2 mb-3 px-2">
-                    <button onClick={() => setAllRisks(true)} className="flex-1 text-[10px] py-1 rounded bg-white/5 text-slate-400 hover:text-white transition-colors border border-white/5">ALL</button>
-                    <button onClick={() => setAllRisks(false)} className="flex-1 text-[10px] py-1 rounded bg-white/5 text-slate-400 hover:text-white transition-colors border border-white/5">NONE</button>
+                    <button onClick={() => setAllPhenotypes(true)} className="flex-1 text-[10px] py-1 rounded bg-white/5 text-slate-400 hover:text-white transition-colors border border-white/5">ALL</button>
+                    <button onClick={() => setAllPhenotypes(false)} className="flex-1 text-[10px] py-1 rounded bg-white/5 text-slate-400 hover:text-white transition-colors border border-white/5">NONE</button>
                   </div>
-                  {(['high', 'disputed', 'moderate', 'low'] as const).map((risk) => (
-                    <label key={risk} className="flex items-center gap-3 cursor-pointer group py-1.5 px-2 rounded-lg hover:bg-white/5 transition-colors">
+                  {(Object.keys(CONTRAST_PHENOTYPES) as ContrastPhenotype[]).map((phenotype) => (
+                    <label key={phenotype} className="flex items-center gap-3 cursor-pointer group py-1.5 px-2 rounded-lg hover:bg-white/5 transition-colors">
                       <div className="relative flex items-center justify-center w-4 h-4 rounded border border-slate-600 bg-slate-800 transition-all group-hover:border-sky-500">
                         <input
                           type="checkbox"
-                          checked={filters.risks[risk]}
-                          onChange={() => toggleRisk(risk)}
+                          checked={filters.phenotypes[phenotype]}
+                          onChange={() => togglePhenotype(phenotype)}
                           className="absolute inset-0 opacity-0 cursor-pointer z-10"
                         />
-                        {filters.risks[risk] && <div className="w-2.5 h-2.5 rounded-sm bg-sky-500" />}
+                        {filters.phenotypes[phenotype] && <div className="w-2.5 h-2.5 rounded-sm bg-sky-500" />}
                       </div>
                       <div className="flex items-center gap-2">
-                        <span className="w-2 h-2 rounded-full" style={{ background: COLORS.risk[risk].main }} />
-                        <span className="text-xs text-slate-300 group-hover:text-white transition-colors capitalize font-medium">{risk}</span>
+                        <span className="w-2 h-2 rounded-full" style={{ background: CONTRAST_PHENOTYPES[phenotype].color }} />
+                        <span className="text-xs text-slate-300 group-hover:text-white transition-colors capitalize font-medium">{CONTRAST_PHENOTYPES[phenotype].label}</span>
                       </div>
                     </label>
                   ))}

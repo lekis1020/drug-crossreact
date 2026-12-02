@@ -1,14 +1,13 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { contrastDatabase } from './data/contrastDatabase';
-import { buildContrastGraphElements } from './data/contrastGraphData';
+import { buildContrastGraphElements, CONTRAST_PHENOTYPES, getContrastEvidence } from './data/contrastGraphData';
 import { ContrastGraph } from './components/ContrastGraph';
 import { ContrastSearchBar } from './components/ContrastSearchBar';
 import { ContrastFilterPanel } from './components/ContrastFilterPanel';
 import { ContrastSidePanel } from './components/ContrastSidePanel';
 import { ContrastTooltip } from './components/ContrastTooltip';
-import { EdgeTooltip } from '../components/EdgeTooltip';
+import { ContrastEvidenceList } from './components/ContrastEvidenceList';
 import type { ContrastFilterState } from './types';
-import type { EdgeTooltipState } from '../types';
 import { SharedLayout } from '../components/layout/SharedLayout';
 import { COLORS, EFFECTS } from '../styles/design-tokens';
 
@@ -19,29 +18,29 @@ interface ContrastPageProps {
 function createInitialFilters(): ContrastFilterState {
   return {
     groups: Object.fromEntries(contrastDatabase.agent_groups.map((group) => [group.group_id, true])),
-    risks: {
-      high: true,
-      disputed: true,
-      moderate: true,
-      low: true,
-    },
+    phenotypes: { immediate: true, 'non-immediate': true },
   };
 }
 
 export function ContrastPage({ onNavigateMode }: ContrastPageProps) {
   const [selectedAgent, setSelectedAgent] = useState<string | null>(null);
   const [tooltip, setTooltip] = useState<{ agentId: string; x: number; y: number } | null>(null);
-  const [edgeTooltip, setEdgeTooltip] = useState<EdgeTooltipState | null>(null);
+  const [edgeTooltip, setEdgeTooltip] = useState<{ edgeId: string; x: number; y: number } | null>(null);
   const [filters, setFilters] = useState<ContrastFilterState>(() => createInitialFilters());
   const [sidePanelOpen, setSidePanelOpen] = useState(true);
 
-  const { nodes } = buildContrastGraphElements();
+  const { nodes, edges } = buildContrastGraphElements();
   const nodeMap = useMemo(() => new Map(nodes.map((node) => [node.id, node])), [nodes]);
 
   const handleAgentSelect = useCallback((agentId: string) => {
     setSelectedAgent((prev) => (prev === agentId ? null : agentId));
     setSidePanelOpen(true);
   }, []);
+
+  const handleSearch = (agentId: string) => {
+    setSelectedAgent(agentId);
+    setSidePanelOpen(true);
+  };
 
   const handleAgentHover = useCallback((agentId: string | null, x?: number, y?: number) => {
     if (!agentId) {
@@ -52,41 +51,43 @@ export function ContrastPage({ onNavigateMode }: ContrastPageProps) {
     setEdgeTooltip(null);
   }, []);
 
-  const handleEdgeHover = useCallback((nextEdge: EdgeTooltipState | null) => {
+  const handleEdgeHover = useCallback((nextEdge: typeof edgeTooltip) => {
     setEdgeTooltip(nextEdge);
     if (nextEdge) setTooltip(null);
   }, []);
 
+  const handleFiltersChange = (next: ContrastFilterState) => {
+    setEdgeTooltip(null);
+    setFilters(next);
+  };
+
   const tooltipAgent = tooltip ? nodeMap.get(tooltip.agentId) : null;
-  const lastDatabaseUpdateRaw =
-    contrastDatabase.metadata?.last_database_update_at ??
-    contrastDatabase.metadata?.last_literature_monitoring_at ??
-    contrastDatabase.metadata?.created ??
-    null;
-  const lastMonitoringRaw = contrastDatabase.metadata?.last_literature_monitoring_at ?? null;
+  const hoveredEdge = edges.find((edge) => edge.id === edgeTooltip?.edgeId);
+  const hoveredEvidence = hoveredEdge ? getContrastEvidence(hoveredEdge, filters.phenotypes) : [];
 
   return (
     <SharedLayout
       mode="contrast"
       title="CT Contrast Cross-Reactivity"
-      subtitle="Iodinated Agent Explorer"
+      subtitle="Intravascular iodinated agents"
       icon="🧪"
-      searchBar={<ContrastSearchBar onSearch={handleAgentSelect} selectedAgent={selectedAgent} />}
-      filterPanel={<ContrastFilterPanel filters={filters} onFiltersChange={setFilters} />}
+      searchBar={<ContrastSearchBar onSearch={handleSearch} selectedAgent={selectedAgent} />}
+      filterPanel={<ContrastFilterPanel filters={filters} onFiltersChange={handleFiltersChange} />}
       onNavigateMode={onNavigateMode}
-      lastDatabaseUpdate={lastDatabaseUpdateRaw}
-      lastMonitoring={lastMonitoringRaw}
-      sidePanel={<ContrastSidePanel selectedAgentId={selectedAgent} />}
+      lastDatabaseUpdate={contrastDatabase.metadata.last_database_update_at ?? null}
+      lastEvidenceReview={contrastDatabase.metadata.last_evidence_review_at ?? null}
+      lastMonitoring={contrastDatabase.literature_monitoring?.checked_at ?? null}
+      sidePanel={<ContrastSidePanel selectedAgentId={selectedAgent} filters={filters} />}
       sidePanelOpen={sidePanelOpen}
       onToggleSidePanel={() => setSidePanelOpen(!sidePanelOpen)}
     >
       <div className="w-full h-full relative">
-        <ContrastGraph 
-          selectedAgent={selectedAgent} 
-          onAgentSelect={handleAgentSelect} 
-          onAgentHover={handleAgentHover} 
+        <ContrastGraph
+          selectedAgent={selectedAgent}
+          onAgentSelect={handleAgentSelect}
+          onAgentHover={handleAgentHover}
           onEdgeHover={handleEdgeHover}
-          filters={filters} 
+          filters={filters}
         />
 
         {/* Floating Selection Badge */}
@@ -110,41 +111,51 @@ export function ContrastPage({ onNavigateMode }: ContrastPageProps) {
         )}
 
         <div
-          className="absolute bottom-5 left-5 rounded-2xl p-5 z-20 border border-white/10 shadow-2xl"
+          className="pointer-events-none absolute bottom-5 left-5 rounded-2xl p-5 z-20 border border-white/10 shadow-2xl"
           style={{
             background: COLORS.bg.header,
             backdropFilter: EFFECTS.glass.backdrop,
           }}
         >
-          <p className="text-[10px] text-slate-500 font-black uppercase tracking-[0.2em] mb-4">Edge Legend</p>
-          <div className="space-y-3">
-            <div className="flex items-center gap-3 group">
-              <div className="w-6 h-[3px] rounded-full bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.5)]" />
-              <span className="text-xs text-slate-300 group-hover:text-white transition-colors">High Risk Signal</span>
-            </div>
-            <div className="flex items-center gap-3 group">
-              <div className="w-6" style={{ borderTop: '2.5px dashed #f59e0b', height: 0 }} />
-              <span className="text-xs text-slate-300 group-hover:text-white transition-colors">Disputed Evidence ⚠️</span>
-            </div>
-            <div className="flex items-center gap-3 group">
-              <div className="w-6" style={{ borderTop: '2px dashed #f97316', height: 0 }} />
-              <span className="text-xs text-slate-300 group-hover:text-white transition-colors">Moderate / Potential</span>
-            </div>
-            <div className="flex items-center gap-3 group">
-              <div className="w-6" style={{ borderTop: '1.5px dashed #64748b', height: 0 }} />
-              <span className="text-xs text-slate-300 group-hover:text-white transition-colors">Low / Sparse signal</span>
-            </div>
-          </div>
-          <div className="mt-4 pt-4 border-t border-white/5">
-            <p className="text-[10px] text-slate-500 font-medium italic">
-              Evidence-based links mapping iodinated contrast cross-reactivity.
-            </p>
-          </div>
+          <p className="text-xs text-white font-semibold mb-3">Reported reaction timing</p>
+          <ul className="space-y-2 text-xs text-slate-300">
+            <li className="flex items-center gap-2">
+              <span className="w-6 border-t-2" style={{ borderColor: CONTRAST_PHENOTYPES.immediate.color }} />
+              Immediate
+            </li>
+            <li className="flex items-center gap-2">
+              <span className="w-6 border-t-2 border-dashed" style={{ borderColor: CONTRAST_PHENOTYPES['non-immediate'].color }} />
+              Non-immediate
+            </li>
+            <li className="flex items-center gap-2">
+              <span className="w-6 border-t-2 border-dotted border-violet-400" />
+              Both
+            </li>
+          </ul>
+          <p className="text-xs text-slate-400 mt-3 max-w-56">Select an agent for published observations, sources, and study limitations.</p>
         </div>
       </div>
 
       {tooltip && tooltipAgent && <ContrastTooltip agent={tooltipAgent} x={tooltip.x} y={tooltip.y} />}
-      {edgeTooltip && <EdgeTooltip edge={edgeTooltip} />}
+      {edgeTooltip && hoveredEvidence.length > 0 && (
+        <div
+          role="tooltip"
+          className="fixed pointer-events-none z-50 rounded-xl p-3.5 border border-slate-700 bg-slate-950/95 shadow-xl overflow-hidden"
+          style={{
+            width: 'min(330px, calc(100vw - 24px))',
+            maxHeight: 'calc(100vh - 24px)',
+            left: Math.max(12, Math.min(edgeTooltip.x + 16, window.innerWidth - 342)),
+            ...(edgeTooltip.y > window.innerHeight / 2
+              ? { bottom: window.innerHeight - edgeTooltip.y + 12 }
+              : { top: edgeTooltip.y + 16 }),
+          }}
+        >
+          <ContrastEvidenceList evidence={hoveredEvidence.slice(0, 2)} compact />
+          {hoveredEvidence.length > 2 && (
+            <p className="text-xs text-slate-400 mt-2">+{hoveredEvidence.length - 2} more in agent details</p>
+          )}
+        </div>
+      )}
     </SharedLayout>
   );
 }

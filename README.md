@@ -19,9 +19,9 @@ Interactive graph visualization of drug cross-reactivity relationships, designed
 
 ### CT Contrast Mode
 
-- **10 iodinated contrast agents** across 3 osmolality groups (non-ionic monomer, non-ionic dimer, ionic)
-- **Separate graph/search/filter/side-panel** — Full viewer with same interaction patterns as antibiotic mode
-- **Template database** — `contrast_crossreact_db.json` ready for literature pair curation
+- **10 iodinated contrast agents** across 4 formulation groups
+- **8 reviewed agent pairs and 13 published observations** with immediate and non-immediate reaction filters
+- **Evidence details** show the index agent, the agent tested or administered afterward, the study method, the result, and the source
 
 ### Oncology Mode
 
@@ -31,7 +31,6 @@ Interactive graph visualization of drug cross-reactivity relationships, designed
 
 ### Shared
 
-- **Dual project mode** — Switch between Antibiotics and CT Contrast via header button
 - **Ingredient + brand-name search** — Product-name queries auto-resolve to active ingredient nodes
 - **Top tab navigation** — Header tabs for `항생제 / 조영제 / 항암제` direct mode access
 - **Glass-morphism dark UI** — Tailwind CSS v4 dark theme with blur/transparency
@@ -56,8 +55,9 @@ Key papers: Trubiano 2017, Stevenson 2026, Hutten 2025, Romano, Zagursky
 
 ### Contrast Database (`contrast_crossreact_db.json`)
 
-- 10 agents, 3 groups, template status (v0.1-draft)
-- `literature_confirmed_pairs` to be populated after clinical review
+- v0.2 covers intravascular iodinated contrast exposure. The graph describes study findings in selected patients. Formulation groups organize the nodes.
+- Pairs without reviewed evidence have unknown risk in this database. The listed observations do not estimate an individual patient's risk with a different agent.
+- Details and source locations are in the [CT contrast evidence review](docs/ct-contrast-evidence-review.md).
 
 ### Oncology Database (`oncology_crossreact_db.json`)
 
@@ -98,6 +98,8 @@ npm run update:contrast:literature  # CT contrast
 ```
 
 Each workflow updates its respective JSON database under `literature_monitoring.records` and opens an automated PR (`automation/literature-monitoring` or `automation/contrast-literature-monitoring`) for review.
+
+For CT contrast, the search timestamp advances after a successful PubMed run. Database update and evidence review dates reflect curated changes. Run the CT contrast data and monitoring regression checks with `node --test scripts/contrast-data.test.mjs scripts/update-contrast-literature-monitoring.test.mjs`.
 
 ### GitHub setup for monitoring
 

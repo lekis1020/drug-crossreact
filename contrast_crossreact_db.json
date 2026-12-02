@@ -1,12 +1,13 @@
 {
   "metadata": {
     "created": "2026-03-25",
-    "version": "0.1-draft",
-    "scope": "Iodinated CT contrast-media cross-reactivity",
-    "status": "template",
-    "last_database_update_at": "2026-03-25T08:49:06.498Z",
-    "last_literature_monitoring_at": "2026-03-25T08:49:06.498Z",
-    "notes": "Template scaffold. Populate literature_confirmed_pairs only after clinical review."
+    "version": "0.2",
+    "scope": "Published pair observations after hypersensitivity to intravascular iodinated contrast media",
+    "status": "curated_starter",
+    "last_database_update_at": "2026-11-28",
+    "last_literature_monitoring_at": "2026-11-28T10:16:12.494Z",
+    "notes": "Agent groups describe formulation properties. Pair observations report study findings in their original direction and clinical context.",
+    "last_evidence_review_at": "2026-11-28"
   },
   "agent_groups": [
     {
@@ -33,7 +34,13 @@
       "name": "Ionic high-osmolar agents",
       "agents": [
         "ioxitalamate",
-        "diatrizoate",
+        "diatrizoate"
+      ]
+    },
+    {
+      "group_id": "ionic_dimer_low_osmolar",
+      "name": "Ionic dimer (low-osmolar)",
+      "agents": [
         "ioxaglate"
       ]
     }
@@ -107,26 +114,248 @@
       "label": "Ioxaglate",
       "ionicity": "ionic",
       "structure": "dimer",
-      "osmolality_class": "high-osmolar"
+      "osmolality_class": "low-osmolar"
     }
   ],
-  "literature_confirmed_pairs": [],
-  "risk_rules": [
+  "literature_confirmed_pairs": [
     {
-      "rule_id": "CM_R001",
-      "condition": "Same structural family and prior immediate hypersensitivity history",
-      "predicted_cross_reactivity": "moderate",
-      "notes": "Template rule for later calibration with reviewed evidence",
-      "pmids": []
+      "agent_a": "iobitridol",
+      "agent_b": "iohexol",
+      "observations": [
+        {
+          "pmid": "40813693",
+          "locator": "Table 3",
+          "phenotype": "non-immediate",
+          "method": "skin-test",
+          "study_design": "Prospective two-centre adult cohort (n=20)",
+          "index_agent": "iohexol",
+          "finding": "3/5 had a positive delayed intradermal test to the second agent.",
+          "limitation": "The denominator includes tested patients with a positive delayed intradermal test to iohexol. Positivity measures a skin-test response in this selected cohort."
+        },
+        {
+          "pmid": "40813693",
+          "locator": "Figure 2G and Table 3",
+          "phenotype": "non-immediate",
+          "method": "provocation",
+          "study_design": "Prospective two-centre adult cohort (n=20)",
+          "index_agent": "iohexol",
+          "finding": "A patient with an iohexol index reaction developed a localized delayed eruption at the previous iobitridol test site after IV challenge, following a negative delayed skin test to iobitridol.",
+          "limitation": "This describes one patient with a localized response in a selected cohort."
+        }
+      ]
+    },
+    {
+      "agent_a": "iodixanol",
+      "agent_b": "iohexol",
+      "observations": [
+        {
+          "pmid": "42942301",
+          "locator": "Table 3, patients 2 and 3",
+          "phenotype": "immediate",
+          "method": "re-exposure",
+          "study_design": "Single-centre retrospective cohort (29 adults overall)",
+          "index_agent": "iohexol",
+          "finding": "Two patients with grade III immediate reactions to iohexol later had grade II reactions after iodixanol during CT.",
+          "limitation": "These patients did not undergo skin testing to either agent. A pair-specific denominator and immunologic mechanism were unestablished."
+        },
+        {
+          "pmid": "40813693",
+          "locator": "Table 3",
+          "phenotype": "non-immediate",
+          "method": "skin-test",
+          "study_design": "Prospective two-centre adult cohort (n=20)",
+          "index_agent": "iohexol",
+          "finding": "15/15 had a positive delayed intradermal test to the second agent.",
+          "limitation": "The denominator includes tested patients with a positive delayed intradermal test to iohexol. Positivity measures a skin-test response in this selected cohort."
+        },
+        {
+          "pmid": "40813693",
+          "locator": "Table 3",
+          "phenotype": "non-immediate",
+          "method": "skin-test",
+          "study_design": "Prospective two-centre adult cohort (n=20)",
+          "index_agent": "iodixanol",
+          "finding": "Neither of the 2 patients with an iodixanol index reaction and a positive delayed intradermal test to iodixanol tested positive to iohexol.",
+          "limitation": "The reverse-direction sample consists of two selected patients."
+        },
+        {
+          "pmid": "40813693",
+          "locator": "Table 3",
+          "phenotype": "non-immediate",
+          "method": "provocation",
+          "study_design": "Prospective two-centre adult cohort (n=20)",
+          "index_agent": "iodixanol",
+          "finding": "One patient with an iodixanol index reaction tolerated an intravenous iohexol challenge.",
+          "limitation": "One selected patient was challenged. The study used a lower volume than a typical CT dose."
+        }
+      ]
+    },
+    {
+      "agent_a": "iodixanol",
+      "agent_b": "iopromide",
+      "observations": [
+        {
+          "pmid": "25729245",
+          "locator": "Figure 2",
+          "phenotype": "immediate",
+          "method": "skin-test",
+          "study_design": "Small Korean clinical series (23 patients overall)",
+          "index_agent": "iopromide",
+          "finding": "2/6 tested patients with a prior immediate reaction to iopromide showed skin-test reactivity to the second agent.",
+          "limitation": "Denominators vary with the tested agent. These are skin-test results in selected patients."
+        }
+      ]
+    },
+    {
+      "agent_a": "iohexol",
+      "agent_b": "iopamidol",
+      "observations": [
+        {
+          "pmid": "40813693",
+          "locator": "Table 3",
+          "phenotype": "non-immediate",
+          "method": "skin-test",
+          "study_design": "Prospective two-centre adult cohort (n=20)",
+          "index_agent": "iohexol",
+          "finding": "4/6 had a positive delayed intradermal test to the second agent.",
+          "limitation": "The denominator includes tested patients with a positive delayed intradermal test to iohexol. Positivity measures a skin-test response in this selected cohort."
+        }
+      ]
+    },
+    {
+      "agent_a": "iohexol",
+      "agent_b": "iopromide",
+      "observations": [
+        {
+          "pmid": "25729245",
+          "locator": "Figure 2",
+          "phenotype": "immediate",
+          "method": "skin-test",
+          "study_design": "Small Korean clinical series (23 patients overall)",
+          "index_agent": "iopromide",
+          "finding": "4/7 tested patients with a prior immediate reaction to iopromide showed skin-test reactivity to the second agent.",
+          "limitation": "Denominators vary with the tested agent. These are skin-test results in selected patients."
+        },
+        {
+          "pmid": "40813693",
+          "locator": "Table 3",
+          "phenotype": "non-immediate",
+          "method": "skin-test",
+          "study_design": "Prospective two-centre adult cohort (n=20)",
+          "index_agent": "iohexol",
+          "finding": "Delayed intradermal tests to iopromide were positive in 2/4 and equivocal in 1/4. The authors’ combined 3/4 includes that equivocal result.",
+          "limitation": "The denominator includes tested patients with a positive delayed intradermal test to iohexol. Positivity measures a skin-test response in this selected cohort."
+        }
+      ]
+    },
+    {
+      "agent_a": "iohexol",
+      "agent_b": "ioversol",
+      "observations": [
+        {
+          "pmid": "40813693",
+          "locator": "Table 3",
+          "phenotype": "non-immediate",
+          "method": "skin-test",
+          "study_design": "Prospective two-centre adult cohort (n=20)",
+          "index_agent": "iohexol",
+          "finding": "3/4 had a positive delayed intradermal test to the second agent.",
+          "limitation": "The denominator includes tested patients with a positive delayed intradermal test to iohexol. Positivity measures a skin-test response in this selected cohort."
+        }
+      ]
+    },
+    {
+      "agent_a": "iopamidol",
+      "agent_b": "iopromide",
+      "observations": [
+        {
+          "pmid": "25729245",
+          "locator": "Figure 2",
+          "phenotype": "immediate",
+          "method": "skin-test",
+          "study_design": "Small Korean clinical series (23 patients overall)",
+          "index_agent": "iopromide",
+          "finding": "3/6 tested patients with a prior immediate reaction to iopromide showed skin-test reactivity to the second agent.",
+          "limitation": "Denominators vary with the tested agent. These are skin-test results in selected patients."
+        }
+      ]
+    },
+    {
+      "agent_a": "iopromide",
+      "agent_b": "ioversol",
+      "observations": [
+        {
+          "pmid": "25729245",
+          "locator": "Figure 2",
+          "phenotype": "immediate",
+          "method": "skin-test",
+          "study_design": "Small Korean clinical series (23 patients overall)",
+          "index_agent": "iopromide",
+          "finding": "3/7 tested patients with a prior immediate reaction to iopromide showed skin-test reactivity to the second agent.",
+          "limitation": "Denominators vary with the tested agent. These are skin-test results in selected patients."
+        }
+      ]
     }
   ],
   "literature_monitoring": {
     "strategy": "PubMed E-utilities scheduled monitor",
-    "query": "((\"contrast media\"[MeSH Terms] OR \"iodinated contrast\"[Title/Abstract] OR \"contrast media\"[Title/Abstract]) OR iohexol[Title/Abstract] OR iopromide[Title/Abstract] OR iopamidol[Title/Abstract] OR ioversol[Title/Abstract] OR iomeprol[Title/Abstract] OR iobitridol[Title/Abstract] OR iodixanol[Title/Abstract] OR ioxaglate[Title/Abstract] OR ioxitalamate[Title/Abstract] OR diatrizoate[Title/Abstract]) AND (cross-react*[Title/Abstract] OR hypersensitiv*[Title/Abstract] OR allergy[Title/Abstract] OR anaphylaxis[Title/Abstract]) AND (skin test[Title/Abstract] OR provocation[Title/Abstract] OR case report[Publication Type] OR cohort[Title/Abstract] OR study[Title/Abstract])",
-    "checked_window_days": 30,
+    "query": "((\"iodinated contrast\"[Title/Abstract] OR \"iodinated radiocontrast\"[Title/Abstract] OR \"iodine-based contrast\"[Title/Abstract]) OR iohexol[Title/Abstract] OR iopromide[Title/Abstract] OR iopamidol[Title/Abstract] OR ioversol[Title/Abstract] OR iomeprol[Title/Abstract] OR iobitridol[Title/Abstract] OR iodixanol[Title/Abstract] OR ioxaglate[Title/Abstract] OR ioxitalamate[Title/Abstract] OR diatrizoate[Title/Abstract]) AND (cross-react*[Title/Abstract] OR hypersensitiv*[Title/Abstract] OR allergy[Title/Abstract] OR anaphylaxis[Title/Abstract]) AND (cross-react*[Title/Abstract] OR skin test*[Title/Abstract] OR provocation[Title/Abstract] OR recurrent[Title/Abstract] OR recurrence[Title/Abstract] OR re-exposure[Title/Abstract] OR re-administration[Title/Abstract] OR substitut*[Title/Abstract] OR switch*[Title/Abstract])",
+    "checked_window_days": 248,
     "max_results": 150,
-    "checked_at": "2026-03-25T08:49:06.498Z",
+    "checked_at": "2026-11-28T10:16:12.494Z",
     "records": [
+      {
+        "pmid": "42997926",
+        "title": "Non-contrast dual-layer spectral detector CT combined with laboratory indicators for differentiating hepatic hemangiomas from malignant liver tumours: development and internal validation of a diagnostic prediction model.",
+        "journal": "Translational cancer research",
+        "pubdate": "2026 Oct 30",
+        "doi": "10.21037/tcr-2026-1710",
+        "source": "pubmed",
+        "status": "out_of_scope",
+        "pubmed_url": "https://pubmed.ncbi.nlm.nih.gov/42997926/",
+        "first_seen_at": "2026-11-23T01:10:34.957Z",
+        "last_seen_at": "2026-11-23T01:10:34.957Z",
+        "review_note": "Non-contrast liver imaging prediction study. Contrast hypersensitivity appears only as background."
+      },
+      {
+        "pmid": "42988673",
+        "title": "[Hypersensitivity reactions to iodinated contrast media].",
+        "journal": "La Revue de medecine interne",
+        "pubdate": "2026 Nov 5",
+        "doi": "10.1016/j.revmed.2026.10.006",
+        "source": "pubmed",
+        "status": "context_only",
+        "pubmed_url": "https://pubmed.ncbi.nlm.nih.gov/42988673/",
+        "first_seen_at": "2026-11-23T01:10:34.957Z",
+        "last_seen_at": "2026-11-28T10:16:12.494Z",
+        "review_note": "Review of iodinated contrast hypersensitivity. Retained as background without a new primary pair observation."
+      },
+      {
+        "pmid": "42659897",
+        "title": "Shortened preparative fasting before contrast-enhanced CT and acute adverse drug reactions: A real-world observational study of 242,435 examinations.",
+        "journal": "European journal of radiology",
+        "pubdate": "2026 Nov",
+        "doi": "10.1016/j.ejrad.2026.113187",
+        "source": "pubmed",
+        "status": "out_of_scope",
+        "pubmed_url": "https://pubmed.ncbi.nlm.nih.gov/42659897/",
+        "first_seen_at": "2026-11-23T01:10:34.957Z",
+        "last_seen_at": "2026-11-23T01:10:34.957Z",
+        "review_note": "Compares fasting policies and adverse events. No CT agent-pair cross-reaction endpoint."
+      },
+      {
+        "pmid": "42637832",
+        "title": "A Prospective, Randomized Controlled Trial of Intravascular Ultrasound-Guided versus Digital Subtraction Angiography-Guided Mechanical Thrombectomy in Acute Intermediate-Risk and High-Risk Pulmonary Embolism.",
+        "journal": "Cardiovascular and interventional radiology",
+        "pubdate": "2026 Nov",
+        "doi": "10.1007/s00270-026-04526-z",
+        "source": "pubmed",
+        "status": "out_of_scope",
+        "pubmed_url": "https://pubmed.ncbi.nlm.nih.gov/42637832/",
+        "first_seen_at": "2026-11-23T01:10:34.957Z",
+        "last_seen_at": "2026-11-23T01:10:34.957Z",
+        "review_note": "Thrombectomy protocol. Prior contrast hypersensitivity appears as an exclusion criterion."
+      },
       {
         "pmid": "41850224",
         "title": "Drug hypersensitivity leading to emergency department visit: a comprehensive analysis of clinical features and management.",
@@ -134,10 +363,11 @@
         "pubdate": "2026 Mar",
         "doi": "10.3904/kjim.2025.166",
         "source": "pubmed",
-        "status": "needs_review",
+        "status": "context_only",
         "pubmed_url": "https://pubmed.ncbi.nlm.nih.gov/41850224/",
         "first_seen_at": "2026-03-25T08:49:06.498Z",
-        "last_seen_at": "2026-03-25T08:49:06.498Z"
+        "last_seen_at": "2026-03-25T08:49:06.498Z",
+        "review_note": "Emergency department drug-hypersensitivity cohort without agent-pair contrast outcomes."
       },
       {
         "pmid": "41700646",
@@ -146,10 +376,11 @@
         "pubdate": "2026 Mar",
         "doi": "10.1177/08927790261417886",
         "source": "pubmed",
-        "status": "needs_review",
+        "status": "out_of_scope",
         "pubmed_url": "https://pubmed.ncbi.nlm.nih.gov/41700646/",
         "first_seen_at": "2026-03-25T08:49:06.498Z",
-        "last_seen_at": "2026-03-25T08:49:06.498Z"
+        "last_seen_at": "2026-03-25T08:49:06.498Z",
+        "review_note": "Examines urinary-tract administration and surrogate endpoints. Review scope is intravascular exposure."
       },
       {
         "pmid": "41260486",
@@ -158,10 +389,266 @@
         "pubdate": "2026 Mar",
         "doi": "10.1016/j.anai.2025.11.004",
         "source": "pubmed",
-        "status": "needs_review",
+        "status": "context_only",
         "pubmed_url": "https://pubmed.ncbi.nlm.nih.gov/41260486/",
         "first_seen_at": "2026-03-25T08:49:06.498Z",
-        "last_seen_at": "2026-03-25T08:49:06.498Z"
+        "last_seen_at": "2026-03-25T08:49:06.498Z",
+        "review_note": "CT anaphylaxis incidence and severity study without an agent-switch or paired-testing endpoint."
+      },
+      {
+        "pmid": "43058774",
+        "title": "Real world outcomes of iodinated contrast media re-exposure in Chinese patients with prior hypersensitivity.",
+        "journal": "Allergy, asthma, and clinical immunology : official journal of the Canadian Society of Allergy and Clinical Immunology",
+        "pubdate": "2026 Aug 26",
+        "doi": "10.1186/s13223-026-01058-6",
+        "source": "pubmed",
+        "status": "needs_review",
+        "pubmed_url": "https://pubmed.ncbi.nlm.nih.gov/43058774/",
+        "first_seen_at": "2026-11-28T10:16:12.494Z",
+        "last_seen_at": "2026-11-28T10:16:12.494Z"
+      },
+      {
+        "pmid": "42942301",
+        "title": "Bridging the Allergy-Radiology Gap in Radiocontrast Media Hypersensitivity: A Patient-Level Linkage Study on Diagnostic Stewardship and Re-Exposure Outcomes.",
+        "journal": "Life (Basel, Switzerland)",
+        "pubdate": "2026 Oct 14",
+        "doi": "10.3390/life16101715",
+        "source": "pubmed",
+        "status": "curated",
+        "pubmed_url": "https://pubmed.ncbi.nlm.nih.gov/42942301/",
+        "first_seen_at": "2026-11-28T10:16:12.494Z",
+        "last_seen_at": "2026-11-28T10:16:12.494Z",
+        "review_note": "Table 3 supplies two clinical recurrences with iodixanol after immediate iohexol reactions. Endpoint retained as clinical re-exposure."
+      },
+      {
+        "pmid": "42836004",
+        "title": "Carbon dioxide as a promising alternative to iodinated contrast media for lower extremity endovascular procedures (Review).",
+        "journal": "Biomedical reports",
+        "pubdate": "2026 Nov",
+        "doi": "10.3892/br.2026.2201",
+        "source": "pubmed",
+        "status": "needs_review",
+        "pubmed_url": "https://pubmed.ncbi.nlm.nih.gov/42836004/",
+        "first_seen_at": "2026-11-28T10:16:12.494Z",
+        "last_seen_at": "2026-11-28T10:16:12.494Z"
+      },
+      {
+        "pmid": "42771920",
+        "title": "Contrast agent substitution or corticosteroid premedication: association with emergency department throughput.",
+        "journal": "The American journal of emergency medicine",
+        "pubdate": "2026 Sep 16",
+        "doi": "10.1016/j.ajem.2026.09.009",
+        "source": "pubmed",
+        "status": "needs_review",
+        "pubmed_url": "https://pubmed.ncbi.nlm.nih.gov/42771920/",
+        "first_seen_at": "2026-11-28T10:16:12.494Z",
+        "last_seen_at": "2026-11-28T10:16:12.494Z"
+      },
+      {
+        "pmid": "42736144",
+        "title": "[Expert consensus on clinical diagnosis, treatment and long-term management of iodinated contrast media hypersensitivity reactions(2026)].",
+        "journal": "Zhonghua yu fang yi xue za zhi [Chinese journal of preventive medicine]",
+        "pubdate": "2026 Sep 6",
+        "doi": "10.3760/cma.j.cn112150-20260529-00488",
+        "source": "pubmed",
+        "status": "needs_review",
+        "pubmed_url": "https://pubmed.ncbi.nlm.nih.gov/42736144/",
+        "first_seen_at": "2026-11-28T10:16:12.494Z",
+        "last_seen_at": "2026-11-28T10:16:12.494Z"
+      },
+      {
+        "pmid": "42699899",
+        "title": "Solid pseudopapillary neoplasm of the pancreas: a rare tumor case report.",
+        "journal": "International journal of surgery case reports",
+        "pubdate": "2026 Sep",
+        "doi": "10.1097/RC9.0000000000000903",
+        "source": "pubmed",
+        "status": "out_of_scope",
+        "pubmed_url": "https://pubmed.ncbi.nlm.nih.gov/42699899/",
+        "first_seen_at": "2026-11-28T10:16:12.494Z",
+        "last_seen_at": "2026-11-28T10:16:12.494Z",
+        "review_note": "Pancreatic tumor case report. A history of iodinated contrast allergy influenced the imaging modality."
+      },
+      {
+        "pmid": "42659895",
+        "title": "In an era of changing contrast agents, is there still a role for premedication in specific clinical scenarios to reduce recurrent hypersensitivity reactions after intravascular contrast agent administration?",
+        "journal": "European journal of radiology",
+        "pubdate": "2026 Nov",
+        "doi": "10.1016/j.ejrad.2026.113192",
+        "source": "pubmed",
+        "status": "needs_review",
+        "pubmed_url": "https://pubmed.ncbi.nlm.nih.gov/42659895/",
+        "first_seen_at": "2026-11-28T10:16:12.494Z",
+        "last_seen_at": "2026-11-28T10:16:12.494Z"
+      },
+      {
+        "pmid": "42553889",
+        "title": "Delayed Hypersensitivity to Iodinated Contrast: A Rare Case of Iododerma and Successful Strategy for Readministration.",
+        "journal": "Cureus",
+        "pubdate": "2026 Jul",
+        "doi": "10.7759/cureus.112105",
+        "source": "pubmed",
+        "status": "needs_review",
+        "pubmed_url": "https://pubmed.ncbi.nlm.nih.gov/42553889/",
+        "first_seen_at": "2026-11-28T10:16:12.494Z",
+        "last_seen_at": "2026-11-28T10:16:12.494Z"
+      },
+      {
+        "pmid": "42517341",
+        "title": "Hypersensitivity to iodinated contrast media: diagnostic evaluation and re-exposure outcomes.",
+        "journal": "European annals of allergy and clinical immunology",
+        "pubdate": "2026 Jul 28",
+        "doi": "10.23822/EurAnnACI.1764-1489.445",
+        "source": "pubmed",
+        "status": "needs_review",
+        "pubmed_url": "https://pubmed.ncbi.nlm.nih.gov/42517341/",
+        "first_seen_at": "2026-11-28T10:16:12.494Z",
+        "last_seen_at": "2026-11-28T10:16:12.494Z"
+      },
+      {
+        "pmid": "42513338",
+        "title": "Negative Predictive Value of Allergologic Work-Up with Iodinated Contrast Media in 'Real-Life' Practice.",
+        "journal": "Journal of clinical medicine",
+        "pubdate": "2026 Jul 10",
+        "doi": "10.3390/jcm15145425",
+        "source": "pubmed",
+        "status": "needs_review",
+        "pubmed_url": "https://pubmed.ncbi.nlm.nih.gov/42513338/",
+        "first_seen_at": "2026-11-28T10:16:12.494Z",
+        "last_seen_at": "2026-11-28T10:16:12.494Z"
+      },
+      {
+        "pmid": "42428190",
+        "title": "Localized Facial Bullous Eruption Following Iodinated Contrast in a Patient With Renal Failure.",
+        "journal": "Cureus",
+        "pubdate": "2026 Jun",
+        "doi": "10.7759/cureus.110513",
+        "source": "pubmed",
+        "status": "needs_review",
+        "pubmed_url": "https://pubmed.ncbi.nlm.nih.gov/42428190/",
+        "first_seen_at": "2026-11-28T10:16:12.494Z",
+        "last_seen_at": "2026-11-28T10:16:12.494Z"
+      },
+      {
+        "pmid": "42381551",
+        "title": "Iodixanol-induced acute generalized exanthematous pustulosis: Cross-reactivity to other iodinated contrast media.",
+        "journal": "American journal of health-system pharmacy : AJHP : official journal of the American Society of Health-System Pharmacists",
+        "pubdate": "2026 Nov 25",
+        "doi": "10.1093/ajhp/zxag196",
+        "source": "pubmed",
+        "status": "needs_full_text",
+        "pubmed_url": "https://pubmed.ncbi.nlm.nih.gov/42381551/",
+        "first_seen_at": "2026-11-28T10:16:12.494Z",
+        "last_seen_at": "2026-11-28T10:16:12.494Z",
+        "review_note": "Abstract describes a single iodixanol-associated AGEP case with positive delayed testing to other agents. Full-text confirmation is pending."
+      },
+      {
+        "pmid": "42349075",
+        "title": "Hypersensitivity reactions after intravascular administration of nonionic iodine-based contrast media: evidence on the influence of different sidechains on cross-reactivity.",
+        "journal": "European journal of radiology",
+        "pubdate": "2026 Oct",
+        "doi": "10.1016/j.ejrad.2026.112996",
+        "source": "pubmed",
+        "status": "needs_review",
+        "pubmed_url": "https://pubmed.ncbi.nlm.nih.gov/42349075/",
+        "first_seen_at": "2026-11-28T10:16:12.494Z",
+        "last_seen_at": "2026-11-28T10:16:12.494Z"
+      },
+      {
+        "pmid": "42211642",
+        "title": "Recurrent Submandibular Sialadenitis With Associated Submandibular Lymphadenopathy Secondary to Iodinated Contrast: A Case Report.",
+        "journal": "Cureus",
+        "pubdate": "2026 Apr",
+        "doi": "10.7759/cureus.107802",
+        "source": "pubmed",
+        "status": "needs_review",
+        "pubmed_url": "https://pubmed.ncbi.nlm.nih.gov/42211642/",
+        "first_seen_at": "2026-11-28T10:16:12.494Z",
+        "last_seen_at": "2026-11-28T10:16:12.494Z"
+      },
+      {
+        "pmid": "42053894",
+        "title": "Carbon dioxide contrast angiography-and computed tomography-guided percutaneous embolization of the renal allograft artery in a patient with graft intolerance syndrome and iodinated contrast allergy: a case report.",
+        "journal": "CEN case reports",
+        "pubdate": "2026 Apr 29",
+        "doi": "10.1007/s13730-026-01125-2",
+        "source": "pubmed",
+        "status": "needs_review",
+        "pubmed_url": "https://pubmed.ncbi.nlm.nih.gov/42053894/",
+        "first_seen_at": "2026-11-28T10:16:12.494Z",
+        "last_seen_at": "2026-11-28T10:16:12.494Z"
+      },
+      {
+        "pmid": "42007687",
+        "title": "Stratified prevention strategies for iodine-based contrast media hypersensitivity: A meta-analysis of skin test utility and cross-reactivity.",
+        "journal": "Acta radiologica (Stockholm, Sweden : 1987)",
+        "pubdate": "2026 Jun",
+        "doi": "10.1177/02841851261440513",
+        "source": "pubmed",
+        "status": "needs_review",
+        "pubmed_url": "https://pubmed.ncbi.nlm.nih.gov/42007687/",
+        "first_seen_at": "2026-11-28T10:16:12.494Z",
+        "last_seen_at": "2026-11-28T10:16:12.494Z"
+      },
+      {
+        "pmid": "41932749",
+        "title": "Iodinated Contrast Media and Anaphylaxis.",
+        "journal": "Immunology and allergy clinics of North America",
+        "pubdate": "2026 May",
+        "doi": "10.1016/j.iac.2026.01.009",
+        "source": "pubmed",
+        "status": "needs_review",
+        "pubmed_url": "https://pubmed.ncbi.nlm.nih.gov/41932749/",
+        "first_seen_at": "2026-11-28T10:16:12.494Z",
+        "last_seen_at": "2026-11-28T10:16:12.494Z"
+      },
+      {
+        "pmid": "41913406",
+        "title": "[Hypersensitivity to iodinated contrast media: Diagnostic and therapeutic strategies. Position Statement of the Drug Allergy Committee of the Mexican College of Clinical Immunology and Allergy].",
+        "journal": "Revista alergia Mexico (Tecamachalco, Puebla, Mexico : 1993)",
+        "pubdate": "2026 Mar 31",
+        "doi": "10.29262/ram.v73i1.1540",
+        "source": "pubmed",
+        "status": "needs_review",
+        "pubmed_url": "https://pubmed.ncbi.nlm.nih.gov/41913406/",
+        "first_seen_at": "2026-11-28T10:16:12.494Z",
+        "last_seen_at": "2026-11-28T10:16:12.494Z"
+      },
+      {
+        "pmid": "41908792",
+        "title": "Characterization and diagnostic evaluation of hypersensitivity to iodinated contrast media: A retrospective analysis.",
+        "journal": "The World Allergy Organization journal",
+        "pubdate": "2026 Apr",
+        "doi": "10.1016/j.waojou.2026.101366",
+        "source": "pubmed",
+        "status": "needs_review",
+        "pubmed_url": "https://pubmed.ncbi.nlm.nih.gov/41908792/",
+        "first_seen_at": "2026-11-28T10:16:12.494Z",
+        "last_seen_at": "2026-11-28T10:16:12.494Z"
+      },
+      {
+        "pmid": "41724881",
+        "title": "Iodinated Contrast-Induced AGEP and ALEP: Recognition, Diagnosis, and Management.",
+        "journal": "International journal of dermatology",
+        "pubdate": "2026 Jun",
+        "doi": "10.1111/ijd.70353",
+        "source": "pubmed",
+        "status": "needs_review",
+        "pubmed_url": "https://pubmed.ncbi.nlm.nih.gov/41724881/",
+        "first_seen_at": "2026-11-28T10:16:12.494Z",
+        "last_seen_at": "2026-11-28T10:16:12.494Z"
+      },
+      {
+        "pmid": "41191014",
+        "title": "Assessment of an Allergy Study Including Rapid Provocation Tests to Identify a Safe Alternative Contrast Agent and Phenotyping of Patients With a History of Hypersensitivity to Iodinated Contrast Media.",
+        "journal": "Journal of investigational allergology & clinical immunology",
+        "pubdate": "2026 Jun 15",
+        "doi": "10.18176/jiaci.1091",
+        "source": "pubmed",
+        "status": "needs_review",
+        "pubmed_url": "https://pubmed.ncbi.nlm.nih.gov/41191014/",
+        "first_seen_at": "2026-11-28T10:16:12.494Z",
+        "last_seen_at": "2026-11-28T10:16:12.494Z"
       }
     ]
   }

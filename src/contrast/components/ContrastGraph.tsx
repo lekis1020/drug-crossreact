@@ -1,19 +1,14 @@
 import { useEffect, useRef } from 'react';
 import cytoscape from 'cytoscape';
 import type { Core, EventObject } from 'cytoscape';
-// @ts-ignore
-import coseBilkent from 'cytoscape-cose-bilkent';
-import { buildContrastGraphElements } from '../data/contrastGraphData';
-import type { ContrastFilterState } from '../types';
-import type { EdgeTooltipState } from '../../types';
-
-cytoscape.use(coseBilkent);
+import { buildContrastGraphElements, CONTRAST_PHENOTYPES } from '../data/contrastGraphData';
+import type { ContrastFilterState, ContrastPhenotype } from '../types';
 
 interface ContrastGraphProps {
   selectedAgent: string | null;
   onAgentSelect: (agentId: string) => void;
   onAgentHover: (agentId: string | null, x?: number, y?: number) => void;
-  onEdgeHover: (edge: EdgeTooltipState | null) => void;
+  onEdgeHover: (edge: { edgeId: string; x: number; y: number } | null) => void;
   filters: ContrastFilterState;
 }
 
@@ -25,13 +20,11 @@ export function ContrastGraph({ selectedAgent, onAgentSelect, onAgentHover, onEd
     if (!containerRef.current) return;
 
     const { nodes, edges, parentNodes, nodeParents } = buildContrastGraphElements();
-    const nodeLabelById = new Map(nodes.map((node) => [node.id, node.label]));
 
     const GROUP_POSITIONS: Record<string, { x: number; y: number }> = {};
-    const spacing = 520;
-    const startX = -((parentNodes.length - 1) * spacing) / 2;
     parentNodes.forEach((group, index) => {
-      GROUP_POSITIONS[group.id] = { x: startX + index * spacing, y: -40 };
+      const column = index % 2;
+      GROUP_POSITIONS[group.id] = { x: column * 520, y: Math.floor(index / 2) * 265 + column * 35 };
     });
 
     const nodePositions: Record<string, { x: number; y: number }> = {};
@@ -52,6 +45,12 @@ export function ContrastGraph({ selectedAgent, onAgentSelect, onAgentHover, onEd
       groupChildIndex[parentId] = index + 1;
 
       const total = groupChildCounts[parentId] ?? 1;
+      if (total >= 5) {
+        const angle = Math.PI + (index * 2 * Math.PI) / total;
+        nodePositions[node.id] = { x: center.x + Math.cos(angle) * 135, y: center.y + Math.sin(angle) * 105 };
+        continue;
+      }
+
       const cols = Math.max(1, Math.ceil(Math.sqrt(total)));
       const row = Math.floor(index / cols);
       const col = index % cols;
@@ -81,11 +80,7 @@ export function ContrastGraph({ selectedAgent, onAgentSelect, onAgentHover, onEd
           id: edge.id,
           source: edge.source,
           target: edge.target,
-          crossReactivity: edge.crossReactivity,
-          pmids: edge.pmids,
-          clinicalNote: edge.clinicalNote ?? '',
-          sourceLabel: nodeLabelById.get(edge.source) ?? edge.source,
-          targetLabel: nodeLabelById.get(edge.target) ?? edge.target,
+          phenotypes: edge.observations.map((item) => item.phenotype),
         },
       })),
     ];
@@ -140,54 +135,26 @@ export function ContrastGraph({ selectedAgent, onAgentSelect, onAgentHover, onEd
           } as any,
         },
         {
-          selector: 'edge[crossReactivity = "high"]',
-          style: {
-            width: 3,
-            'line-color': '#ef4444',
-            'line-style': 'solid',
-            opacity: 0.75,
-            'curve-style': 'bezier',
-          },
+          selector: 'edge',
+          style: { width: 2.5, 'curve-style': 'bezier', opacity: 0.85 },
         },
         {
-          selector: 'edge[crossReactivity = "moderate"]',
-          style: {
-            width: 2,
-            'line-color': '#f97316',
-            'line-style': 'dashed',
-            'line-dash-pattern': [8, 5],
-            opacity: 0.6,
-            'curve-style': 'bezier',
-          },
+          selector: 'edge[reaction = "immediate"]',
+          style: { 'line-color': CONTRAST_PHENOTYPES.immediate.color },
         },
         {
-          selector: 'edge[crossReactivity = "low"]',
-          style: {
-            width: 1.5,
-            'line-color': '#6b7280',
-            'line-style': 'dashed',
-            'line-dash-pattern': [4, 6],
-            opacity: 0.5,
-            'curve-style': 'bezier',
-          },
+          selector: 'edge[reaction = "non-immediate"]',
+          style: { 'line-color': CONTRAST_PHENOTYPES['non-immediate'].color, 'line-style': 'dashed' },
         },
         {
-          selector: 'edge[crossReactivity = "disputed"]',
-          style: {
-            width: 2.5,
-            'line-color': '#eab308',
-            'line-style': 'dashed',
-            'line-dash-pattern': [3, 3],
-            opacity: 0.8,
-            'curve-style': 'bezier',
-          },
+          selector: 'edge[reaction = "both"]',
+          style: { 'line-color': '#a78bfa', 'line-style': 'dotted' },
         },
         {
           selector: 'node.selected',
           style: {
             width: 68,
             height: 68,
-            'font-size': '22px',
             'border-width': 3,
             'border-color': '#ffffff',
             'border-opacity': 1,
@@ -284,33 +251,9 @@ export function ContrastGraph({ selectedAgent, onAgentSelect, onAgentHover, onEd
       return { x: rect.left + pos.x, y: rect.top + pos.y };
     };
 
-    const buildEdgeTooltip = (event: EventObject): EdgeTooltipState | null => {
+    const buildEdgeTooltip = (event: EventObject) => {
       const point = getEdgeCursorPoint(event);
-      if (!point) return null;
-
-      const edgeData = event.target.data() as {
-        id: string;
-        source: string;
-        target: string;
-        sourceLabel?: string;
-        targetLabel?: string;
-        crossReactivity: EdgeTooltipState['crossReactivity'];
-        pmids?: string[];
-        clinicalNote?: string;
-      };
-
-      return {
-        edgeId: edgeData.id,
-        sourceId: edgeData.source,
-        sourceLabel: edgeData.sourceLabel ?? edgeData.source,
-        targetId: edgeData.target,
-        targetLabel: edgeData.targetLabel ?? edgeData.target,
-        crossReactivity: edgeData.crossReactivity,
-        pmids: edgeData.pmids ?? [],
-        clinicalNote: edgeData.clinicalNote || undefined,
-        x: point.x,
-        y: point.y,
-      };
+      return point ? { edgeId: event.target.id() as string, ...point } : null;
     };
 
     cy.on('mouseover', 'edge', (event: EventObject) => {
@@ -353,6 +296,7 @@ export function ContrastGraph({ selectedAgent, onAgentSelect, onAgentHover, onEd
     const cy = cyRef.current;
     if (!cy) return;
 
+    cy.stop(true);
     cy.elements().removeClass('selected dimmed highlighted');
 
     if (!selectedAgent) return;
@@ -371,7 +315,9 @@ export function ContrastGraph({ selectedAgent, onAgentSelect, onAgentHover, onEd
     connectedEdges.removeClass('dimmed');
 
     cy.animate({
-      center: { eles: selected },
+      ...(connectedNodes.length
+        ? { fit: { eles: selected.union(connectedNodes), padding: 105 } }
+        : { center: { eles: selected } }),
       duration: 400,
       easing: 'ease-in-out-cubic',
     } as Parameters<Core['animate']>[0]);
@@ -388,10 +334,11 @@ export function ContrastGraph({ selectedAgent, onAgentSelect, onAgentHover, onEd
     });
 
     cy.edges().forEach((edge) => {
-      const risk = edge.data('crossReactivity') as keyof ContrastFilterState['risks'];
-      const riskVisible = filters.risks[risk];
+      const phenotypes = edge.data('phenotypes') as ContrastPhenotype[];
+      const visible = [...new Set(phenotypes.filter((phenotype) => filters.phenotypes[phenotype]))];
+      edge.data('reaction', visible.length === 2 ? 'both' : visible[0] ?? '');
       const nodesVisible = edge.source().visible() && edge.target().visible();
-      edge.style('display', riskVisible && nodesVisible ? 'element' : 'none');
+      edge.style('display', visible.length > 0 && nodesVisible ? 'element' : 'none');
     });
     const visibleNodes = cy.nodes('[!isGroup]:visible');
     if (!selectedAgent && visibleNodes.length > 0) {

@@ -1,5 +1,7 @@
 # CT Contrast Cross-Reactivity Project Plan
 
+This is the original viewer plan. The [v0.2 evidence review](ct-contrast-evidence-review.md) describes the current graph and evidence policy.
+
 ## Goal
 Build a production-ready web viewer for iodinated CT contrast-media cross-reactivity using the current antibiotic graph architecture (React + TypeScript + Cytoscape + static JSON + GitHub Actions monitoring).
 

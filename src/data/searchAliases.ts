@@ -59,13 +59,13 @@ const ANTIBIOTIC_BRAND_ALIASES: Record<string, string[]> = {
 
 const CONTRAST_BRAND_ALIASES: Record<string, string[]> = {
   iohexol: ['omnipaque'],
-  iopamidol: ['isovue', 'isovist'],
+  iopamidol: ['isovue'],
   ioversol: ['optiray'],
   iopromide: ['ultravist'],
   iomeprol: ['iomeron'],
   iodixanol: ['visipaque'],
   iobitridol: ['xenetix'],
-  diatrizoate: ['gastrografin', 'urografine', 'hypaque'],
+  diatrizoate: ['urografine', 'hypaque'],
   ioxaglate: ['hexabrix'],
   ioxitalamate: ['telebrix'],
 };

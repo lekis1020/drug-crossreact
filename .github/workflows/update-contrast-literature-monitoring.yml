@@ -66,12 +66,12 @@ jobs:
           body: |
             ## Summary
             - refreshes `contrast_crossreact_db.json` → `literature_monitoring.records`
-            - updates metadata monitoring timestamps
+            - updates the PubMed search timestamp
 
             ## Clinical review checklist
             - [ ] Confirm each PMID/DOI is relevant to CT contrast cross-reactivity
-            - [ ] Determine whether record should be promoted to `literature_confirmed_pairs`
-            - [ ] Verify risk wording remains conservative (no guaranteed-safe claims)
+            - [ ] Check the exact agent pair, exposure direction, reaction timing and recorded outcome
+            - [ ] Record the test or re-exposure method and source before adding pair evidence
           labels: |
             automated
             contrast-monitoring
