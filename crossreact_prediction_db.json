@@ -45,8 +45,8 @@
       "hutten_2025": "Systematic comparison of 4 cross-reactivity tables covering 51 BAs. Found 36% disharmony, highlighting need for standardization. No new clinical data but critical for interpretation.",
       "clinical_predictors": "Anaphylaxis (OR 6.05) and IV route (OR 9.68) are significant predictors of positive ST (Stevenson 2026)."
     },
-    "last_literature_monitoring_at": "2026-03-25T08:49:08.678Z",
-    "last_database_update_at": "2026-03-25T08:49:08.678Z"
+    "last_literature_monitoring_at": "2026-12-20T22:58:07.313Z",
+    "last_database_update_at": "2026-12-20T22:58:07.313Z"
   },
   "r1_groups": [
     {
@@ -1061,8 +1061,56 @@
     "query": "((beta-lactam*[Title/Abstract] OR cephalosporin*[Title/Abstract] OR penicillin*[Title/Abstract] OR carbapenem*[Title/Abstract] OR monobactam*[Title/Abstract] OR antibiotic*[Title/Abstract])) AND (cross-react*[Title/Abstract] OR hypersensitiv*[Title/Abstract] OR allergy[Title/Abstract] OR anaphylaxis[Title/Abstract]) AND (case report[Publication Type] OR clinical study[Publication Type] OR cohort[Title/Abstract] OR trial[Title/Abstract])",
     "checked_window_days": 30,
     "max_results": 150,
-    "checked_at": "2026-03-25T08:49:08.678Z",
+    "checked_at": "2026-12-20T22:58:07.313Z",
     "records": [
+      {
+        "pmid": "43061659",
+        "title": "Cefazolin for All: Implementation of Updated Antibiotic Guidelines in 12,849 Arthroplasty Patients.",
+        "journal": "JB & JS open access",
+        "pubdate": "2026 Oct-Dec",
+        "doi": "10.2106/JBJS.OA.26.00349",
+        "source": "pubmed",
+        "status": "needs_review",
+        "pubmed_url": "https://pubmed.ncbi.nlm.nih.gov/43061659/",
+        "first_seen_at": "2026-12-20T22:58:07.313Z",
+        "last_seen_at": "2026-12-20T22:58:07.313Z"
+      },
+      {
+        "pmid": "43085495",
+        "title": "Preoperative azithromycin use in cesarean deliveries complicated by suspected intraamniotic infection.",
+        "journal": "American journal of obstetrics & gynecology MFM",
+        "pubdate": "2026 Nov 25",
+        "doi": "10.1016/j.ajogmf.2026.102211",
+        "source": "pubmed",
+        "status": "needs_review",
+        "pubmed_url": "https://pubmed.ncbi.nlm.nih.gov/43085495/",
+        "first_seen_at": "2026-12-20T22:58:07.313Z",
+        "last_seen_at": "2026-12-20T22:58:07.313Z"
+      },
+      {
+        "pmid": "42777608",
+        "title": "Quercetin alleviates painful diabetic neuropathy in association with gut microbial remodeling and spinal betaine-related metabolic changes.",
+        "journal": "Phytomedicine : international journal of phytotherapy and phytopharmacology",
+        "pubdate": "2026 Nov 25",
+        "doi": "10.1016/j.phymed.2026.158812",
+        "source": "pubmed",
+        "status": "needs_review",
+        "pubmed_url": "https://pubmed.ncbi.nlm.nih.gov/42777608/",
+        "first_seen_at": "2026-12-20T22:58:07.313Z",
+        "last_seen_at": "2026-12-20T22:58:07.313Z"
+      },
+      {
+        "pmid": "43066607",
+        "title": "CLINICAL PATTERNS OF SUSPECTED DRUG HYPERSENSITIVITY AND FACTORS ASSOCIATED WITH DRUG-RELATED ANAPHYLAXIS: A REAL-WORLD STUDY OF 1,037 ADULTS.",
+        "journal": "International archives of allergy and immunology",
+        "pubdate": "2026 Nov 21",
+        "doi": "10.1159/iaa/adfag048",
+        "source": "pubmed",
+        "status": "needs_review",
+        "pubmed_url": "https://pubmed.ncbi.nlm.nih.gov/43066607/",
+        "first_seen_at": "2026-12-20T22:58:07.313Z",
+        "last_seen_at": "2026-12-20T22:58:07.313Z"
+      },
       {
         "pmid": "41784074",
         "title": "An Overview of Red Breast Syndrome: A Qualitative Systematic Review of the Literature and a Single-center Case Series.",
@@ -1254,6 +1302,234 @@
         "pubmed_url": "https://pubmed.ncbi.nlm.nih.gov/41729756/",
         "first_seen_at": "2026-03-25T04:54:01.995Z",
         "last_seen_at": "2026-03-25T08:49:08.678Z"
+      },
+      {
+        "pmid": "43138573",
+        "title": "Penicillin Allergy Labels and Selection of Surgical Antibiotic Prophylaxis in Pediatric Spinal Fusion.",
+        "journal": "Journal of pediatric orthopedics",
+        "pubdate": "2026 Dec 7",
+        "doi": "10.1097/BPO.0000000000003541",
+        "source": "pubmed",
+        "status": "needs_review",
+        "pubmed_url": "https://pubmed.ncbi.nlm.nih.gov/43138573/",
+        "first_seen_at": "2026-12-20T22:58:07.313Z",
+        "last_seen_at": "2026-12-20T22:58:07.313Z"
+      },
+      {
+        "pmid": "43132143",
+        "title": "Evaluation of PEN-FAST Score Utilization in Inpatient Penicillin Allergy Delabeling: The Multicenter EvuPen Study.",
+        "journal": "International journal of antimicrobial agents",
+        "pubdate": "2026 Dec 3",
+        "doi": "10.1016/j.ijantimicag.2026.108101",
+        "source": "pubmed",
+        "status": "needs_review",
+        "pubmed_url": "https://pubmed.ncbi.nlm.nih.gov/43132143/",
+        "first_seen_at": "2026-12-20T22:58:07.313Z",
+        "last_seen_at": "2026-12-20T22:58:07.313Z"
+      },
+      {
+        "pmid": "43131406",
+        "title": "Drug Reaction with Eosinophilia and Systemic Symptoms in the Electronic Medical Record.",
+        "journal": "International archives of allergy and immunology",
+        "pubdate": "2026 Dec 3",
+        "doi": "10.1159/000549707",
+        "source": "pubmed",
+        "status": "needs_review",
+        "pubmed_url": "https://pubmed.ncbi.nlm.nih.gov/43131406/",
+        "first_seen_at": "2026-12-20T22:58:07.313Z",
+        "last_seen_at": "2026-12-20T22:58:07.313Z"
+      },
+      {
+        "pmid": "43131100",
+        "title": "Metabotyping IgE-, COX-1 Inhibitor-, and MRGPRX2-Mediated Drug Hypersensitivity.",
+        "journal": "Journal of investigational allergology & clinical immunology",
+        "pubdate": "2026 Dec 3",
+        "doi": "10.18176/jiaci.1223",
+        "source": "pubmed",
+        "status": "needs_review",
+        "pubmed_url": "https://pubmed.ncbi.nlm.nih.gov/43131100/",
+        "first_seen_at": "2026-12-20T22:58:07.313Z",
+        "last_seen_at": "2026-12-20T22:58:07.313Z"
+      },
+      {
+        "pmid": "43205663",
+        "title": "Cefazolin Prophylaxis Is Not Associated With Observed Immediate Hypersensitivity in Patients Who Have A Reported Penicillin Allergy Undergoing Total Joint Arthroplasty.",
+        "journal": "The Journal of arthroplasty",
+        "pubdate": "2026 Dec 17",
+        "doi": "10.1016/j.arth.2026.12.008",
+        "source": "pubmed",
+        "status": "needs_review",
+        "pubmed_url": "https://pubmed.ncbi.nlm.nih.gov/43205663/",
+        "first_seen_at": "2026-12-20T22:58:07.313Z",
+        "last_seen_at": "2026-12-20T22:58:07.313Z"
+      },
+      {
+        "pmid": "43172526",
+        "title": "Unmasking Streptococcus pseudopneumoniae: Genetic diversity and clinical insights from a cohort study.",
+        "journal": "Microbial pathogenesis",
+        "pubdate": "2026 Dec 11",
+        "doi": "10.1016/j.micpath.2026.108957",
+        "source": "pubmed",
+        "status": "needs_review",
+        "pubmed_url": "https://pubmed.ncbi.nlm.nih.gov/43172526/",
+        "first_seen_at": "2026-12-20T22:58:07.313Z",
+        "last_seen_at": "2026-12-20T22:58:07.313Z"
+      },
+      {
+        "pmid": "43172496",
+        "title": "Comparative Effectiveness of Preventive Therapies for Recurrent Urinary Tract Infections in Women: A Propensity Score Weighted Analysis.",
+        "journal": "American journal of obstetrics and gynecology",
+        "pubdate": "2026 Dec 11",
+        "doi": "10.1016/j.ajog.2026.12.002",
+        "source": "pubmed",
+        "status": "needs_review",
+        "pubmed_url": "https://pubmed.ncbi.nlm.nih.gov/43172496/",
+        "first_seen_at": "2026-12-20T22:58:07.313Z",
+        "last_seen_at": "2026-12-20T22:58:07.313Z"
+      },
+      {
+        "pmid": "43113098",
+        "title": "Penicillin Allergy Removal on History Alone: Delabeling Outcomes in a Pediatric Cohort.",
+        "journal": "Pediatrics",
+        "pubdate": "2026 Dec 1",
+        "doi": "10.1542/peds.2026-079236F",
+        "source": "pubmed",
+        "status": "needs_review",
+        "pubmed_url": "https://pubmed.ncbi.nlm.nih.gov/43113098/",
+        "first_seen_at": "2026-12-20T22:58:07.313Z",
+        "last_seen_at": "2026-12-20T22:58:07.313Z"
+      },
+      {
+        "pmid": "43163893",
+        "title": "Pre-operative penicillin allergy delabeling and surgical prophylaxis: A randomized controlled trial.",
+        "journal": "The World Allergy Organization journal",
+        "pubdate": "2026 Dec",
+        "doi": "10.1016/j.waojou.2026.101508",
+        "source": "pubmed",
+        "status": "needs_review",
+        "pubmed_url": "https://pubmed.ncbi.nlm.nih.gov/43163893/",
+        "first_seen_at": "2026-12-20T22:58:07.313Z",
+        "last_seen_at": "2026-12-20T22:58:07.313Z"
+      },
+      {
+        "pmid": "43122013",
+        "title": "Impact of Documented Penicillin Allergy Label on Clinical Outcomes and Antibiotic Utilization in Adults With Human Immunodeficiency Virus and Subsequent Bacterial Pneumonia.",
+        "journal": "Open forum infectious diseases",
+        "pubdate": "2026 Dec",
+        "doi": "10.1093/ofid/ofag756",
+        "source": "pubmed",
+        "status": "needs_review",
+        "pubmed_url": "https://pubmed.ncbi.nlm.nih.gov/43122013/",
+        "first_seen_at": "2026-12-20T22:58:07.313Z",
+        "last_seen_at": "2026-12-20T22:58:07.313Z"
+      },
+      {
+        "pmid": "42900457",
+        "title": "Increasing contribution of dental antibiotic prescribing to community-acquired Clostridioides difficile infection: a 9-year retrospective cohort study.",
+        "journal": "Infection",
+        "pubdate": "2026 Dec",
+        "doi": "10.1007/s15010-026-03028-x",
+        "source": "pubmed",
+        "status": "needs_review",
+        "pubmed_url": "https://pubmed.ncbi.nlm.nih.gov/42900457/",
+        "first_seen_at": "2026-12-20T22:58:07.313Z",
+        "last_seen_at": "2026-12-20T22:58:07.313Z"
+      },
+      {
+        "pmid": "42879875",
+        "title": "Postoperative complication risks associated with penicillin allergy in tissue expander-based breast reconstruction: A propensity score-matched retrospective cohort study.",
+        "journal": "Journal of plastic, reconstructive & aesthetic surgery : JPRAS",
+        "pubdate": "2026 Dec",
+        "doi": "10.1016/j.bjps.2026.10.006",
+        "source": "pubmed",
+        "status": "needs_review",
+        "pubmed_url": "https://pubmed.ncbi.nlm.nih.gov/42879875/",
+        "first_seen_at": "2026-12-20T22:58:07.313Z",
+        "last_seen_at": "2026-12-20T22:58:07.313Z"
+      },
+      {
+        "pmid": "42838023",
+        "title": "Clindamycin under pressure: resistance in hospitalized patients with odontogenic infections and a penicillin allergy label - a multicenter retrospective study.",
+        "journal": "Journal of cranio-maxillo-facial surgery : official publication of the European Association for Cranio-Maxillo-Facial Surgery",
+        "pubdate": "2026 Dec",
+        "doi": "10.1016/j.jcms.2026.109912",
+        "source": "pubmed",
+        "status": "needs_review",
+        "pubmed_url": "https://pubmed.ncbi.nlm.nih.gov/42838023/",
+        "first_seen_at": "2026-12-20T22:58:07.313Z",
+        "last_seen_at": "2026-12-20T22:58:07.313Z"
+      },
+      {
+        "pmid": "42204860",
+        "title": "Zoliflodacin for Urogenital Gonorrhea Infections.",
+        "journal": "The Annals of pharmacotherapy",
+        "pubdate": "2026 Dec",
+        "doi": "10.1177/10600280261447497",
+        "source": "pubmed",
+        "status": "needs_review",
+        "pubmed_url": "https://pubmed.ncbi.nlm.nih.gov/42204860/",
+        "first_seen_at": "2026-12-20T22:58:07.313Z",
+        "last_seen_at": "2026-12-20T22:58:07.313Z"
+      },
+      {
+        "pmid": "42173323",
+        "title": "Clinical and economic impacts of reported penicillin allergy in upper-limb animal bite infections: a 2-year retrospective study.",
+        "journal": "The Journal of hospital infection",
+        "pubdate": "2026 Dec",
+        "doi": "10.1016/j.jhin.2026.05.021",
+        "source": "pubmed",
+        "status": "needs_review",
+        "pubmed_url": "https://pubmed.ncbi.nlm.nih.gov/42173323/",
+        "first_seen_at": "2026-12-20T22:58:07.313Z",
+        "last_seen_at": "2026-12-20T22:58:07.313Z"
+      },
+      {
+        "pmid": "41844876",
+        "title": "Analysis of perioperative antibiotic usage in the operating room during the 2019 cefazolin shortage in Japan: a multicenter observational study.",
+        "journal": "Journal of anesthesia",
+        "pubdate": "2026 Dec",
+        "doi": "10.1007/s00540-026-03717-9",
+        "source": "pubmed",
+        "status": "needs_review",
+        "pubmed_url": "https://pubmed.ncbi.nlm.nih.gov/41844876/",
+        "first_seen_at": "2026-12-20T22:58:07.313Z",
+        "last_seen_at": "2026-12-20T22:58:07.313Z"
+      },
+      {
+        "pmid": "43196076",
+        "title": "Antibiotic utilization following PEN-FAST and cross-reactivity alert optimization in hospitalized patients with documented penicillin allergy.",
+        "journal": "Antimicrobial stewardship & healthcare epidemiology : ASHE",
+        "pubdate": "2026",
+        "doi": "10.1017/ash.2026.10964",
+        "source": "pubmed",
+        "status": "needs_review",
+        "pubmed_url": "https://pubmed.ncbi.nlm.nih.gov/43196076/",
+        "first_seen_at": "2026-12-20T22:58:07.313Z",
+        "last_seen_at": "2026-12-20T22:58:07.313Z"
+      },
+      {
+        "pmid": "43112248",
+        "title": "Emergency department management of febrile neutropenia: Adherence, timeliness, and exploratory analysis of protocol deviation in a tertiary care centre.",
+        "journal": "PloS one",
+        "pubdate": "2026",
+        "doi": "10.1371/journal.pone.0362605",
+        "source": "pubmed",
+        "status": "needs_review",
+        "pubmed_url": "https://pubmed.ncbi.nlm.nih.gov/43112248/",
+        "first_seen_at": "2026-12-20T22:58:07.313Z",
+        "last_seen_at": "2026-12-20T22:58:07.313Z"
+      },
+      {
+        "pmid": "43080758",
+        "title": "Penicillin G versus Ceftriaxone for the Treatment of Neurosyphilis: A Retrospective Cohort Study with Exploratory Symptom-Stratified Analysis.",
+        "journal": "Infection and drug resistance",
+        "pubdate": "2026",
+        "doi": "10.2147/IDR.S647525",
+        "source": "pubmed",
+        "status": "needs_review",
+        "pubmed_url": "https://pubmed.ncbi.nlm.nih.gov/43080758/",
+        "first_seen_at": "2026-12-20T22:58:07.313Z",
+        "last_seen_at": "2026-12-20T22:58:07.313Z"
       }
     ]
   }
