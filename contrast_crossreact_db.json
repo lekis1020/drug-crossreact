@@ -5,7 +5,7 @@
     "scope": "Published pair observations after hypersensitivity to intravascular iodinated contrast media",
     "status": "curated_starter",
     "last_database_update_at": "2026-11-28",
-    "last_literature_monitoring_at": "2026-11-28T10:16:12.494Z",
+    "last_literature_monitoring_at": "2026-12-20T23:58:56.882Z",
     "notes": "Agent groups describe formulation properties. Pair observations report study findings in their original direction and clinical context.",
     "last_evidence_review_at": "2026-11-28"
   },
@@ -300,9 +300,9 @@
   "literature_monitoring": {
     "strategy": "PubMed E-utilities scheduled monitor",
     "query": "((\"iodinated contrast\"[Title/Abstract] OR \"iodinated radiocontrast\"[Title/Abstract] OR \"iodine-based contrast\"[Title/Abstract]) OR iohexol[Title/Abstract] OR iopromide[Title/Abstract] OR iopamidol[Title/Abstract] OR ioversol[Title/Abstract] OR iomeprol[Title/Abstract] OR iobitridol[Title/Abstract] OR iodixanol[Title/Abstract] OR ioxaglate[Title/Abstract] OR ioxitalamate[Title/Abstract] OR diatrizoate[Title/Abstract]) AND (cross-react*[Title/Abstract] OR hypersensitiv*[Title/Abstract] OR allergy[Title/Abstract] OR anaphylaxis[Title/Abstract]) AND (cross-react*[Title/Abstract] OR skin test*[Title/Abstract] OR provocation[Title/Abstract] OR recurrent[Title/Abstract] OR recurrence[Title/Abstract] OR re-exposure[Title/Abstract] OR re-administration[Title/Abstract] OR substitut*[Title/Abstract] OR switch*[Title/Abstract])",
-    "checked_window_days": 248,
+    "checked_window_days": 30,
     "max_results": 150,
-    "checked_at": "2026-11-28T10:16:12.494Z",
+    "checked_at": "2026-12-20T23:58:56.882Z",
     "records": [
       {
         "pmid": "42997926",
@@ -436,13 +436,13 @@
         "pmid": "42771920",
         "title": "Contrast agent substitution or corticosteroid premedication: association with emergency department throughput.",
         "journal": "The American journal of emergency medicine",
-        "pubdate": "2026 Sep 16",
+        "pubdate": "2026 Dec",
         "doi": "10.1016/j.ajem.2026.09.009",
         "source": "pubmed",
         "status": "needs_review",
         "pubmed_url": "https://pubmed.ncbi.nlm.nih.gov/42771920/",
         "first_seen_at": "2026-11-28T10:16:12.494Z",
-        "last_seen_at": "2026-11-28T10:16:12.494Z"
+        "last_seen_at": "2026-12-20T23:58:56.882Z"
       },
       {
         "pmid": "42736144",
@@ -539,7 +539,7 @@
         "status": "needs_full_text",
         "pubmed_url": "https://pubmed.ncbi.nlm.nih.gov/42381551/",
         "first_seen_at": "2026-11-28T10:16:12.494Z",
-        "last_seen_at": "2026-11-28T10:16:12.494Z",
+        "last_seen_at": "2026-12-20T23:58:56.882Z",
         "review_note": "Abstract describes a single iodixanol-associated AGEP case with positive delayed testing to other agents. Full-text confirmation is pending."
       },
       {
@@ -649,6 +649,30 @@
         "pubmed_url": "https://pubmed.ncbi.nlm.nih.gov/41191014/",
         "first_seen_at": "2026-11-28T10:16:12.494Z",
         "last_seen_at": "2026-11-28T10:16:12.494Z"
+      },
+      {
+        "pmid": "43164468",
+        "title": "Kounis Syndrome Type I Triggered by Iodinated Contrast Agent Re-Exposure During Percutaneous Coronary Intervention.",
+        "journal": "JACC. Case reports",
+        "pubdate": "2026 Dec 9",
+        "doi": "10.1016/j.jaccas.2026.111117",
+        "source": "pubmed",
+        "status": "needs_review",
+        "pubmed_url": "https://pubmed.ncbi.nlm.nih.gov/43164468/",
+        "first_seen_at": "2026-12-20T23:58:56.882Z",
+        "last_seen_at": "2026-12-20T23:58:56.882Z"
+      },
+      {
+        "pmid": "43154834",
+        "title": "Safety of Intrathecal Iodinated Contrast in Patients with Prior Reported Contrast Reactions Undergoing Myelography for Spontaneous Intracranial Hypotension.",
+        "journal": "AJNR. American journal of neuroradiology",
+        "pubdate": "2026 Dec 8",
+        "doi": "10.3174/ajnr.A9751",
+        "source": "pubmed",
+        "status": "needs_review",
+        "pubmed_url": "https://pubmed.ncbi.nlm.nih.gov/43154834/",
+        "first_seen_at": "2026-12-20T23:58:56.882Z",
+        "last_seen_at": "2026-12-20T23:58:56.882Z"
       }
     ]
   }
